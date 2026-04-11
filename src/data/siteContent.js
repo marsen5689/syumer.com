@@ -1,0 +1,111 @@
+export const seo = {
+  title: 'Marsen - Portfolio',
+  description:
+    'Персональное портфолио Арсена Мурадяна: Telegram-продукты, automation и интерфейсные решения.',
+}
+
+export const profile = {
+  name: 'Marsen',
+  initials: 'MM',
+  role: 'Telegram Product Developer',
+  about:
+    '4+ года в программировании, веб- и моушн-дизайне, а также 3+ года в разработке Telegram-ботов и automation-систем, которые экономят время и превращают рутину в понятный продуктовый процесс.',
+  contacts: [
+    {
+      label: 'Telegram',
+      href: 'https://t.me/syumer',
+      handle: '@syumer',
+    },
+    {
+      label: 'Blog',
+      href: 'https://t.me/odny_sekyndy',
+      handle: 'My Blog',
+    },
+  ],
+}
+
+export const projects = [
+  {
+    id: 'pravka-robot',
+    name: 'Pravka Robot',
+    description: 'Сервис для автоматического ведения Telegram-каналов.',
+    value: 'Снимает рутинную работу с админов телеграм-каналов. Умеет: автоматически добавлять подпись, заменять слова, вшивать ссылки, ставить первую реакцию и многое другое.',
+    stack: ['Python', 'aiogram', 'PostgreSQL', 'Pyrogram', 'Telegram Stars'],
+    image: '/images/cases/pravka.png',
+    links: [{ label: 'Open bot', href: 'https://t.me/pravka_robot?start=syumer_com' }],
+  },
+  {
+    id: 'alert-tg',
+    name: 'Alert TG',
+    description: 'Многофункциональный Telegram-бот прокачки телеграм аккаунта',
+    value: 'Бот умеет: уведомлять про удаление/редактирование сообщений собеседником, спрашивать у AI прямо в чате, вести серии общений, создавать стикер-цитаты и многое другое.',
+    stack: ['Python', 'aiogram', 'PostgreSQL', 'yt-dlp', 'Telegram Business API'],
+    image: '/images/cases/business-chat.jpg',
+    links: [{ label: 'Open bot', href: 'https://t.me/AlerTG_t_bot' }],
+  },
+  {
+    id: 'music-tg',
+    name: 'Music Tg',
+    description: 'Веб-плеер, превращающий Telegram в персональный музыкальный стриминг.',
+    value: 'Позволяет слушать любимые треки из Избранного, личных чатов и каналов с удобным интерфейсом без необходимости скачивания.',
+    stack: ['React', 'TypeScript', 'Vite', '@mtcute/web'],
+    image: '/images/cases/music-tg.jpg',
+    links: [{ label: 'Open app', href: 'https://marsen5689.github.io/music_tg/' }],
+  },
+  {
+    id: 'ai-posts',
+    name: 'AI Posts',
+    description: 'Userbot-пайплайн для мониторинга, фильтрации и переписывания новостей.',
+    value: 'Бот анализирует десятки телеграм каналов, отбирает по ключевым словам посты и выполняет настроенные сценарии.',
+    stack: ['Python', 'Telethon', 'SQLite', 'OpenRouter', 'asyncio'],
+    image: '/images/cases/ai-posts.png',
+    links: [{ label: 'Private' }],
+  },
+
+]
+
+export const emojiSets = [
+  {
+    id: 'calendar-emoji',
+    name: 'Calendar',
+    count: '54',
+    installs: '35K',
+    uses: '4M+',
+    href: 'https://t.me/addemoji/calendar_emojii',
+    image: '/images/cases/calendar.json',
+  },
+  {
+    id: 'adaptive-clock',
+    name: 'Adaptive Clock',
+    installs: '25K',
+    uses: '300K+',
+    count: '48',
+    href: 'https://t.me/addemoji/apaptive_clock',
+    image: '/images/cases/clock.json',
+  },
+  {
+    id: 'phrases-anim',
+    name: 'Фразы',
+    installs: '25K',
+    uses: '1M+',
+    count: '21',
+    href: 'https://t.me/addemoji/textanimm',
+    image: '/images/cases/phrases.json',
+  },
+]
+
+export const designWorks = [
+  // Раскомментируйте или добавьте свои работы, когда будете готовы отобразить их на сайте:
+  // {
+  //   id: 'promo-1',
+  //   title: 'Telegram App Promo',
+  //   type: 'video', // 'video' или 'image'
+  //   src: '/images/design/promo.mp4',
+  // },
+  // {
+  //   id: 'concept-1',
+  //   title: 'UI Concept',
+  //   type: 'image', // 'video' или 'image'
+  //   src: '/images/design/concept.png',
+  // },
+]

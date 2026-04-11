@@ -1,0 +1,20 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" fill="none">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1a0f08"/>
+      <stop offset="1" stop-color="#3d1f10"/>
+    </linearGradient>
+    <radialGradient id="r1" cx="0" cy="0" r="1" gradientTransform="translate(940 120) rotate(136) scale(520 260)">
+      <stop stop-color="#ffbf72" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#ffbf72" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="760" fill="url(#g1)"/>
+  <rect width="1200" height="760" fill="url(#r1)"/>
+  <rect x="120" y="130" width="960" height="500" rx="26" fill="#160c07" stroke="#ffc27a" stroke-opacity="0.35"/>
+  <rect x="170" y="188" width="290" height="20" rx="10" fill="#ffd29a"/>
+  <rect x="170" y="232" width="860" height="74" rx="12" fill="#3a2114"/>
+  <rect x="170" y="332" width="260" height="240" rx="14" fill="#f5ad5f" fill-opacity="0.36"/>
+  <rect x="456" y="332" width="260" height="240" rx="14" fill="#e48f46" fill-opacity="0.45"/>
+  <rect x="742" y="332" width="288" height="240" rx="14" fill="#ffdfa9" fill-opacity="0.28"/>
+</svg>
