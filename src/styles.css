@@ -88,6 +88,31 @@ video {
 .band {
   position: relative;
   padding: 120px 0;
+  /* Where the light sits before the pointer has ever been seen. */
+  --gx: 68%;
+  --gy: 32%;
+}
+
+/* Soft light trailing the cursor. One layer per band, sitting above the band
+   background but under its content, so it never washes over the type and
+   never bleeds across the rounded seam into the next band. */
+.band::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(
+    620px 620px at var(--gx) var(--gy),
+    var(--glow),
+    transparent 72%
+  );
+}
+
+.band > * {
+  position: relative;
+  z-index: 1;
 }
 
 .band + .band {
@@ -99,16 +124,20 @@ video {
 .band-dark {
   background: var(--ink);
   color: var(--on-ink);
+  --glow: rgba(255, 255, 255, 0.11);
 }
 
 .band-ink {
   background: var(--carbon);
   color: var(--on-ink);
+  --glow: rgba(255, 255, 255, 0.085);
 }
 
+/* On paper the light reads as a brighter spot rather than a haze. */
 .band-light {
   background: var(--paper);
   color: var(--on-paper);
+  --glow: rgba(255, 255, 255, 0.75);
 }
 
 /* --------------------------------------------------------------------------
@@ -271,18 +300,26 @@ video {
 
 .topbar-nav {
   display: inline-flex;
+  align-items: baseline;
   gap: 22px;
-  font-size: 13px;
-  font-weight: 500;
   letter-spacing: -0.01em;
-  color: var(--on-ink-dim);
 }
 
+/* Emphasis comes from scale: the section you are in sits a step larger. */
 .topbar-nav a {
-  transition: color 0.2s ease;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--on-ink-dim);
+  transition: color 0.25s ease, font-size 0.25s ease;
 }
 
 .topbar-nav a:hover {
+  color: var(--on-ink);
+}
+
+.topbar-nav a.is-active {
+  font-size: 14.5px;
+  font-weight: 650;
   color: var(--on-ink);
 }
 
@@ -291,34 +328,9 @@ video {
    -------------------------------------------------------------------------- */
 
 .hero {
-  position: relative;
   padding-top: 160px;
   overflow: hidden;
-  /* Starting point before the pointer is ever seen. */
-  --gx: 72%;
-  --gy: 38%;
-}
-
-/* Soft light trailing the cursor. Clipped to the hero, so it never bleeds
-   onto the light bands below. */
-.hero-glow {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 820px;
-  height: 820px;
-  margin: -410px 0 0 -410px;
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 0;
-  transform: translate3d(var(--gx), var(--gy), 0);
-  background: radial-gradient(
-    circle closest-side,
-    rgba(255, 255, 255, 0.13),
-    rgba(255, 255, 255, 0.05) 42%,
-    rgba(255, 255, 255, 0) 72%
-  );
-  will-change: transform;
+  --gy: 42%;
 }
 
 .hero-inner {
@@ -346,19 +358,53 @@ video {
    Works
    -------------------------------------------------------------------------- */
 
+.band-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+
+.view-toggle {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--glass-line);
+  border-radius: var(--r-pill);
+  background: var(--glass-fill);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.view-toggle button {
+  padding: 10px 18px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--on-ink-dim);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.view-toggle button:hover {
+  color: var(--on-ink);
+}
+
+.view-toggle button.is-active {
+  background: #ffffff;
+  color: var(--ink);
+}
+
 .work-list {
   margin-top: 72px;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
 }
 
 .work-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: center;
-  gap: 48px;
-  padding: 28px;
   border: 1px solid var(--glass-line);
   border-radius: var(--r-card);
   background: var(--glass-fill);
@@ -366,8 +412,56 @@ video {
   -webkit-backdrop-filter: blur(12px);
 }
 
-.work-card:nth-child(even) .work-media {
+/* Rows — one wide card per line, image and copy side by side. */
+.work-list.is-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.is-rows .work-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 56px;
+  padding: 32px;
+}
+
+.is-rows .work-card:nth-child(even) .work-media {
   order: 2;
+}
+
+/* Grid — two smaller stacked cards per row, with more room inside. */
+.work-list.is-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.is-grid .work-card {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+}
+
+.is-grid .work-media {
+  aspect-ratio: 16 / 10;
+}
+
+.is-grid .work-copy {
+  padding: 28px 4px 4px;
+}
+
+.is-grid .work-copy .heading {
+  font-size: clamp(22px, 2.2vw, 26px);
+}
+
+.is-grid .work-lead {
+  font-size: 16px;
+}
+
+.is-grid .work-body {
+  font-size: 15px;
 }
 
 .work-media,
@@ -731,14 +825,39 @@ video {
     font-size: 12px;
   }
 
-  .work-card {
-    grid-template-columns: 1fr;
-    gap: 24px;
+  /* Both views collapse to a single column on a phone. */
+  .work-list.is-grid,
+  .work-list.is-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .is-rows .work-card,
+  .is-grid .work-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
     padding: 20px;
   }
 
-  .work-card:nth-child(even) .work-media {
+  .is-rows .work-card:nth-child(even) .work-media {
     order: 0;
+  }
+
+  .is-rows .work-copy,
+  .is-grid .work-copy {
+    padding: 24px 2px 2px;
+  }
+
+  .band-head {
+    align-items: flex-start;
+    gap: 24px;
+  }
+
+  .view-toggle button {
+    padding: 9px 14px;
+    font-size: 12px;
   }
 
   .work-list,

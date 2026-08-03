@@ -28,19 +28,43 @@ function formatConceptDate(value) {
   return DATE_FORMAT.format(parsed).replace(/\s*г\.\s*$/, '')
 }
 
-/**
- * Drives the hero: a soft light that trails the cursor and a small parallax
- * offset on the portrait. Both are written as CSS custom properties on the
- * section, so React never re-renders while the pointer moves.
- */
-function useHeroPointer() {
-  const heroRef = useRef(null)
+const NAV_SECTIONS = [
+  { id: 'work', label: 'Работы' },
+  { id: 'emoji', label: 'Эмодзи' },
+  { id: 'concepts', label: 'Концепты' },
+  { id: 'contacts', label: 'Контакты' },
+]
 
+const VIEW_KEY = 'marsen:work-view'
+
+function readStoredView() {
+  try {
+    return window.localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'grid'
+  } catch {
+    return 'grid'
+  }
+}
+
+function storeView(value) {
+  try {
+    window.localStorage.setItem(VIEW_KEY, value)
+  } catch {
+    // Storage can be blocked in private mode; the choice just won't persist.
+  }
+}
+
+/**
+ * Writes the pointer position into every band as band-local CSS custom
+ * properties, which each band turns into its own soft light. The hero also
+ * gets a parallax offset for the portrait. Nothing here re-renders React.
+ */
+function usePointerLight(heroRef) {
   useEffect(() => {
-    const hero = heroRef.current
-    if (!hero) return
     if (window.matchMedia('(hover: none)').matches) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const bands = Array.from(document.querySelectorAll('.band'))
+    if (!bands.length) return
 
     let frame = 0
     let point = null
@@ -48,36 +72,99 @@ function useHeroPointer() {
     const apply = () => {
       frame = 0
       if (!point) return
-      const rect = hero.getBoundingClientRect()
-      if (!rect.width || !rect.height) return
 
-      const x = point.x - rect.left
-      const y = point.y - rect.top
-      hero.style.setProperty('--gx', `${x}px`)
-      hero.style.setProperty('--gy', `${y}px`)
-      hero.style.setProperty('--mx', `${(x / rect.width - 0.5) * 30}px`)
-      hero.style.setProperty('--my', `${(y / rect.height - 0.5) * 24}px`)
+      for (const band of bands) {
+        const rect = band.getBoundingClientRect()
+        // Bands far outside the viewport cannot show the light anyway.
+        if (rect.bottom < -600 || rect.top > window.innerHeight + 600) continue
+        band.style.setProperty('--gx', `${point.x - rect.left}px`)
+        band.style.setProperty('--gy', `${point.y - rect.top}px`)
+      }
+
+      const hero = heroRef.current
+      if (hero) {
+        const rect = hero.getBoundingClientRect()
+        if (rect.width && rect.height) {
+          hero.style.setProperty('--mx', `${((point.x - rect.left) / rect.width - 0.5) * 30}px`)
+          hero.style.setProperty('--my', `${((point.y - rect.top) / rect.height - 0.5) * 24}px`)
+        }
+      }
+    }
+
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(apply)
     }
 
     const onMove = (event) => {
       point = { x: event.clientX, y: event.clientY }
-      if (!frame) frame = requestAnimationFrame(apply)
+      schedule()
+    }
+
+    // Scrolling moves the bands under a stationary pointer, so the band-local
+    // coordinates have to be recomputed from the same viewport position.
+    const onScroll = () => {
+      if (point) schedule()
     }
 
     window.addEventListener('pointermove', onMove, { passive: true })
+    window.addEventListener('scroll', onScroll, { passive: true })
     return () => {
       window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('scroll', onScroll)
       if (frame) cancelAnimationFrame(frame)
+    }
+  }, [heroRef])
+}
+
+/** Marks the section currently under the top third of the viewport. */
+function useActiveSection() {
+  const [active, setActive] = useState('')
+
+  useEffect(() => {
+    const compute = () => {
+      const line = window.innerHeight * 0.35
+      let current = ''
+
+      for (const section of NAV_SECTIONS) {
+        const el = document.getElementById(section.id)
+        if (el && el.getBoundingClientRect().top <= line) current = section.id
+      }
+
+      // The last section is often too short to ever cross the line.
+      const doc = document.documentElement
+      if (window.innerHeight + window.scrollY >= doc.scrollHeight - 4) {
+        current = NAV_SECTIONS[NAV_SECTIONS.length - 1].id
+      }
+
+      setActive(current)
+    }
+
+    const frame = requestAnimationFrame(compute)
+    window.addEventListener('scroll', compute, { passive: true })
+    window.addEventListener('resize', compute)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', compute)
+      window.removeEventListener('resize', compute)
     }
   }, [])
 
-  return heroRef
+  return active
 }
 
 function App() {
-  const heroRef = useHeroPointer()
+  const heroRef = useRef(null)
   const [mobileContactMode, setMobileContactMode] = useState('email')
+  const [workView, setWorkView] = useState(readStoredView)
   const isMobile = useIsMobile()
+  const activeSection = useActiveSection()
+
+  usePointerLight(heroRef)
+
+  const changeWorkView = (value) => {
+    setWorkView(value)
+    storeView(value)
+  }
 
   useEffect(() => {
     document.title = seo.title
@@ -93,18 +180,22 @@ function App() {
             {profile.name}
           </a>
           <nav className="topbar-nav">
-            <a href="#work">Работы</a>
-            <a href="#emoji">Эмодзи</a>
-            <a href="#concepts">Концепты</a>
-            <a href="#contacts">Контакты</a>
+            {NAV_SECTIONS.map((section) => (
+              <a
+                key={section.id}
+                href={`#${section.id}`}
+                className={activeSection === section.id ? 'is-active' : ''}
+                aria-current={activeSection === section.id ? 'true' : undefined}
+              >
+                {section.label}
+              </a>
+            ))}
           </nav>
         </div>
       </header>
 
       <main id="top">
         <section className="band band-dark hero" ref={heroRef}>
-          <div className="hero-glow" aria-hidden="true" />
-
           <div className="shell hero-inner">
             <div className="hero-copy">
               <p className="label">Marsen · {profile.role}</p>
@@ -148,15 +239,38 @@ function App() {
 
         <section className="band band-ink" id="work">
           <div className="shell">
-            <p className="label">Проекты</p>
-            <h2 className="display">
-              Что уже
-              <br />
-              работает.
-            </h2>
+            <div className="band-head">
+              <div>
+                <p className="label">Проекты</p>
+                <h2 className="display">
+                  Что уже
+                  <br />
+                  работает.
+                </h2>
+              </div>
+
+              <div className="view-toggle" role="group" aria-label="Вид списка проектов">
+                <button
+                  type="button"
+                  className={workView === 'grid' ? 'is-active' : ''}
+                  aria-pressed={workView === 'grid'}
+                  onClick={() => changeWorkView('grid')}
+                >
+                  Сеткой
+                </button>
+                <button
+                  type="button"
+                  className={workView === 'list' ? 'is-active' : ''}
+                  aria-pressed={workView === 'list'}
+                  onClick={() => changeWorkView('list')}
+                >
+                  Строками
+                </button>
+              </div>
+            </div>
           </div>
 
-          <div className="shell work-list">
+          <div className={`shell work-list ${workView === 'grid' ? 'is-grid' : 'is-rows'}`}>
             {projects.map((project, index) => (
               <article className="work-card" key={project.id}>
                 <div className="work-media">
