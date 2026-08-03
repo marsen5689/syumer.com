@@ -38,8 +38,6 @@ function App() {
     if (meta) meta.setAttribute('content', seo.description)
   }, [])
 
-  const telegram = profile.contacts.find((c) => c.label === 'Telegram') ?? profile.contacts[0]
-
   return (
     <>
       <header className="topbar">
@@ -59,20 +57,20 @@ function App() {
       <main id="top">
         <section className="band band-dark hero">
           <div className="shell">
-            <p className="label">Telegram product developer</p>
+            <p className="label">Marsen · {profile.role}</p>
             <h1 className="display">
-              Больше, чем бот.
+              Telegram-боты
               <br />
-              Продукт целиком.
+              и автоматизация.
             </h1>
             <p className="lead lead-dark">{profile.about}</p>
 
             <div className="pill-row">
-              <a className="pill pill-light" href={telegram.href} target="_blank" rel="noreferrer">
-                Обсудить проект
-              </a>
               <a className="pill pill-glass" href="#work">
-                Смотреть работы
+                Проекты
+              </a>
+              <a className="pill pill-glass" href="#contacts">
+                Контакты
               </a>
             </div>
           </div>
@@ -84,26 +82,26 @@ function App() {
 
         <section className="band band-light">
           <div className="shell">
-            <p className="label label-dim">Кто я</p>
+            <p className="label label-dim">О себе</p>
             <h2 className="display display-ink">
-              Не просто пишу код.
+              Чем я
               <br />
-              Довожу до продукта.
+              занимаюсь.
             </h2>
             <p className="lead lead-light">
-              4+ года в программировании, веб- и моушн-дизайне. 3+ года в Telegram-ботах и
-              automation-системах, которые снимают рутину и превращают её в понятный процесс.
+              Пишу ботов на Python и веб-приложения на React, делаю анимации. Почти всё — вокруг
+              Telegram: боты, мини-приложения, наборы эмодзи. Здесь собрано то, что уже работает.
             </p>
           </div>
         </section>
 
         <section className="band band-ink" id="work">
           <div className="shell">
-            <p className="label">Работы</p>
+            <p className="label">Проекты</p>
             <h2 className="display">
-              Каждый проект
+              Что уже
               <br />
-              решает задачу.
+              работает.
             </h2>
           </div>
 
@@ -163,9 +161,9 @@ function App() {
           <div className="shell">
             <p className="label label-dim">Эмодзи</p>
             <h2 className="display display-ink">
-              Пять миллионов
+              Наборы эмодзи
               <br />
-              использований.
+              для Telegram.
             </h2>
           </div>
 
@@ -215,9 +213,9 @@ function App() {
           <div className="shell">
             <p className="label">Концепты и анимации</p>
             <h2 className="display">
-              То, что делалось
+              Личные
               <br />
-              для себя.
+              эксперименты.
             </h2>
           </div>
 
@@ -254,7 +252,7 @@ function App() {
           <section className="band band-light" id="design">
             <div className="shell">
               <p className="label label-dim">Дизайн и моушн</p>
-              <h2 className="display display-ink">Движение в деталях.</h2>
+              <h2 className="display display-ink">Графика и анимация.</h2>
             </div>
 
             <div className="shell concept-list">
@@ -280,9 +278,9 @@ function App() {
           <div className="shell">
             <p className="label">Контакты</p>
             <h2 className="display">
-              Расскажите
+              Где меня
               <br />
-              о задаче.
+              найти.
             </h2>
 
             <div className="mobile-contact-toggle">

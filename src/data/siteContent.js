@@ -1,7 +1,7 @@
 export const seo = {
   title: 'Marsen - Portfolio',
   description:
-    'Персональное портфолио Арсена Мурадяна: Telegram-продукты, automation и интерфейсные решения.',
+    'Сайт Арсена Мурадяна: Telegram-боты, мини-приложения, автоматизация, наборы эмодзи и анимации.',
 }
 
 export const profile = {
@@ -9,7 +9,7 @@ export const profile = {
   initials: 'MM',
   role: 'Telegram Product Developer',
   about:
-    '4+ года в программировании, веб- и моушн-дизайне, а также 3+ года в разработке Telegram-ботов и automation-систем, которые экономят время и превращают рутину в понятный продуктовый процесс.',
+    '4+ года в программировании, веб- и моушн-дизайне. 3+ года — Telegram-боты и системы автоматизации.',
   contacts: [
     {
       label: 'Telegram',
@@ -60,6 +60,18 @@ export const projects = [
     stack: ['Python', 'Telethon', 'SQLite', 'OpenRouter', 'asyncio'],
     image: '/images/cases/ai-posts.png',
     links: [{ label: 'Private' }],
+  },
+  {
+    id: 'slovu-bot',
+    name: 'Slovu Bot',
+    description: 'Telegram-бот, который превращает голосовые, кружки и видео в текст.',
+    value:
+      'В личке — просто пришли файл. В группе бот сам отвечает расшифровкой на голосовые и кружки, а любое другое сообщение разберёт, если ответить на него ником @SlovuBot. Так же он работает и в чатах, где его нет вообще: ответил ником — получил текст, добавлять бота и выдавать права не нужно.',
+    stack: ['Python', 'aiogram', 'PostgreSQL', 'aiohttp', 'asyncio'],
+    // Положите обложку в public/images/cases/ и укажите путь здесь —
+    // без неё карточка покажет типографскую заглушку.
+    image: null,
+    links: [{ label: 'Open bot', href: 'https://t.me/SlovuBot' }],
   },
 
 ]
