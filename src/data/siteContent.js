@@ -94,6 +94,37 @@ export const emojiSets = [
   },
 ]
 
+// Раздел «Концепты и анимации».
+// ВНИМАНИЕ: записи ниже — заглушки, чтобы был виден макет раздела.
+// Замените title / date / description на настоящие, а files положите
+// в public/images/concepts/ и укажите src (png, jpg или mp4).
+export const concepts = [
+  {
+    id: 'concept-1',
+    title: 'Название концепта',
+    date: '2026-05-14',
+    description: 'Краткое описание в одну-две строки — замените на своё.',
+    src: null,
+    type: 'image',
+  },
+  {
+    id: 'concept-2',
+    title: 'Название концепта',
+    date: '2026-02-03',
+    description: 'Краткое описание в одну-две строки — замените на своё.',
+    src: null,
+    type: 'image',
+  },
+  {
+    id: 'concept-3',
+    title: 'Название концепта',
+    date: '2025-11-20',
+    description: 'Краткое описание в одну-две строки — замените на своё.',
+    src: null,
+    type: 'image',
+  },
+]
+
 export const designWorks = [
   // Раскомментируйте или добавьте свои работы, когда будете готовы отобразить их на сайте:
   // {

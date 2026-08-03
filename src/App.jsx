@@ -1,21 +1,36 @@
-import { useEffect, useRef, useState } from 'react'
-import { profile, projects, seo, emojiSets, designWorks } from './data/siteContent'
-import { Player } from '@lottiefiles/react-lottie-player'
+import { useEffect, useState, useSyncExternalStore } from 'react'
+import { profile, projects, seo, emojiSets, concepts, designWorks } from './data/siteContent'
+import LottiePlayer from './LottiePlayer'
 import './styles.css'
 
-function App() {
-  const [openProjectIds, setOpenProjectIds] = useState(projects[0]?.id ? [projects[0].id] : [])
-  const titleRef = useRef(null)
-  const [mobileContactMode, setMobileContactMode] = useState('email')
-  const [isMobile, setIsMobile] = useState(false)
+const MOBILE_QUERY = '(max-width: 860px)'
 
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 860px)')
-    setIsMobile(mq.matches)
-    const handler = (e) => setIsMobile(e.matches)
-    mq.addEventListener('change', handler)
-    return () => mq.removeEventListener('change', handler)
-  }, [])
+function subscribeToMobile(callback) {
+  const mq = window.matchMedia(MOBILE_QUERY)
+  mq.addEventListener('change', callback)
+  return () => mq.removeEventListener('change', callback)
+}
+
+function useIsMobile() {
+  return useSyncExternalStore(
+    subscribeToMobile,
+    () => window.matchMedia(MOBILE_QUERY).matches,
+    () => false
+  )
+}
+
+const DATE_FORMAT = new Intl.DateTimeFormat('ru-RU', { month: 'long', year: 'numeric' })
+
+function formatConceptDate(value) {
+  const parsed = new Date(value)
+  if (Number.isNaN(parsed.getTime())) return value
+  // Russian long format appends " г." — noise once the label is uppercased.
+  return DATE_FORMAT.format(parsed).replace(/\s*г\.\s*$/, '')
+}
+
+function App() {
+  const [mobileContactMode, setMobileContactMode] = useState('email')
+  const isMobile = useIsMobile()
 
   useEffect(() => {
     document.title = seo.title
@@ -23,323 +38,331 @@ function App() {
     if (meta) meta.setAttribute('content', seo.description)
   }, [])
 
-  useEffect(() => {
-    // Only add cursor parallax on non-touch devices
-    if (window.matchMedia('(hover: none)').matches) return
-
-    const root = document.documentElement
-
-    const handlePointerMove = (event) => {
-      const x = event.clientX / window.innerWidth
-      const y = event.clientY / window.innerHeight
-      const moveX = (x - 0.5) * 46
-      const moveY = (y - 0.5) * 34
-      root.style.setProperty('--mx', `${moveX}px`)
-      root.style.setProperty('--my', `${moveY}px`)
-      root.style.setProperty('--mouse-x', `${event.clientX}px`)
-      root.style.setProperty('--mouse-y', `${event.clientY}px`)
-    }
-
-    window.addEventListener('pointermove', handlePointerMove)
-    return () => window.removeEventListener('pointermove', handlePointerMove)
-  }, [])
-
-  // Fit title to exactly 100vw by adjusting font-size
-  useEffect(() => {
-    const fitTitle = () => {
-      const el = titleRef.current
-      if (!el) return
-
-      // Clone into body (fixed/hidden) to measure true text width
-      // without container constraints
-      const clone = el.cloneNode(true)
-      clone.style.cssText = [
-        'position:fixed',
-        'top:-9999px',
-        'left:-9999px',
-        'visibility:hidden',
-        'pointer-events:none',
-        'display:inline-block',
-        'white-space:nowrap',
-        'font-size:100px',
-        "font-family:'Bebas Neue',sans-serif",
-        'letter-spacing:-0.02em',
-        'font-weight:400',
-        'text-transform:uppercase',
-        'width:auto',
-      ].join(';')
-      document.body.appendChild(clone)
-      const naturalWidth = clone.getBoundingClientRect().width
-      document.body.removeChild(clone)
-
-      // clientWidth excludes scrollbar — no letter clipping
-      const viewportWidth = document.documentElement.clientWidth * 0.995
-      el.style.fontSize = `${(100 * viewportWidth) / naturalWidth}px`
-    }
-
-    document.fonts.ready.then(fitTitle)
-    window.addEventListener('resize', fitTitle)
-    return () => window.removeEventListener('resize', fitTitle)
-  }, [])
+  const telegram = profile.contacts.find((c) => c.label === 'Telegram') ?? profile.contacts[0]
 
   return (
     <>
-      <div className="mouse-glow" />
-      <header className="site-header">
-        <div className="container nav-wrap">
-          <a className="brand" href="#top">
-            <span className="brand-dot" aria-hidden="true" />
+      <header className="topbar">
+        <div className="topbar-pill">
+          <a className="topbar-brand" href="#top">
             {profile.name}
           </a>
-          <nav className="hero-mini-nav">
-            <a href="#intro">About</a>
-            <a href="#projects">Projects</a>
-            <a href="#emoji">Emoji</a>
-            {designWorks.length > 0 && <a href="#design">Design</a>}
-            <a href="#contacts">Contact</a>
+          <nav className="topbar-nav">
+            <a href="#work">Работы</a>
+            <a href="#emoji">Эмодзи</a>
+            <a href="#concepts">Концепты</a>
+            <a href="#contacts">Контакты</a>
           </nav>
         </div>
       </header>
 
       <main id="top">
-        <section className="intro" id="intro">
-          <div className="container intro-stage">
-            <div className="hero-panel">
+        <section className="band band-dark hero">
+          <div className="shell">
+            <p className="label">Telegram product developer</p>
+            <h1 className="display">
+              Больше, чем бот.
+              <br />
+              Продукт целиком.
+            </h1>
+            <p className="lead lead-dark">{profile.about}</p>
 
-              <h1 ref={titleRef} className="hero-big-title">HI, I&apos;M MARSEN</h1>
-
-              <div className="hero-bottom-row">
-                <div className="hero-about">
-                  <p className="hero-role">{profile.role}</p>
-                  <p className="hero-copy">{profile.about}</p>
-                </div>
-
-                <div className="cta-row">
-                  {profile.contacts.map((contact) => (
-                    <a
-                      key={contact.label}
-                      className="button button-primary"
-                      href={contact.href}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {contact.label}
-                    </a>
-                  ))}
-                </div>
-              </div>
+            <div className="pill-row">
+              <a className="pill pill-light" href={telegram.href} target="_blank" rel="noreferrer">
+                Обсудить проект
+              </a>
+              <a className="pill pill-glass" href="#work">
+                Смотреть работы
+              </a>
             </div>
+          </div>
 
-            <div className="hero-3d" aria-hidden="true">
-              <img src="/images/3d_models.png" alt="" />
-            </div>
+          <div className="hero-art">
+            <img src="/images/3d_models.png" alt="" />
           </div>
         </section>
 
-        <section className="projects" id="projects">
-          <div className="container">
-            <div className="section-head">
-              <p className="eyebrow">Selected Work</p>
-              <h2>Projects</h2>
-            </div>
-
-            <div className="projects-grid">
-              {projects.map((project) => (
-                <article className="project-card" key={project.id}>
-                  <button
-                    className="project-head"
-                    type="button"
-                    onClick={() => {
-                      setOpenProjectIds((current) =>
-                        current.includes(project.id)
-                          ? current.filter((id) => id !== project.id)
-                          : [...current, project.id]
-                      )
-                    }}
-                    aria-expanded={openProjectIds.includes(project.id)}
-                  >
-                    <span className="project-preview">
-                      <img src={project.image} alt={project.name} loading="lazy" />
-                    </span>
-                    <span className="project-title">{project.name}</span>
-                    <span className="project-toggle" aria-hidden="true">
-                      {openProjectIds.includes(project.id) ? '-' : '+'}
-                    </span>
-                  </button>
-
-                  <div className={`project-details ${openProjectIds.includes(project.id) ? 'is-open' : ''}`}>
-                    <div className="project-body">
-                      <p className="project-description">{project.description}</p>
-
-                      <div className="project-meta">
-                        <p>
-                          <span>Value</span>
-                          {project.value}
-                        </p>
-                      </div>
-
-                      <ul className="stack-list" aria-label={`Stack ${project.name}`}>
-                        {project.stack.map((item) => (
-                          <li key={item}>{item}</li>
-                        ))}
-                      </ul>
-
-                      {project.links?.length > 0 && (
-                        <div className="link-row">
-                          {project.links.map((link, idx) => (
-                            link.href ? (
-                              <a key={`${project.id}-link-${idx}`} href={link.href} target="_blank" rel="noreferrer" className="link-button">
-                                {link.label}
-                              </a>
-                            ) : (
-                              <span key={`${project.id}-link-${idx}`} className="link-button private">
-                                {link.label}
-                              </span>
-                            )
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
+        <section className="band band-light">
+          <div className="shell">
+            <p className="label label-dim">Кто я</p>
+            <h2 className="display display-ink">
+              Не просто пишу код.
+              <br />
+              Довожу до продукта.
+            </h2>
+            <p className="lead lead-light">
+              4+ года в программировании, веб- и моушн-дизайне. 3+ года в Telegram-ботах и
+              automation-системах, которые снимают рутину и превращают её в понятный процесс.
+            </p>
           </div>
         </section>
 
-        <section className="emoji-packs" id="emoji">
-          <div className="container">
-            <div className="section-head">
-              <p className="eyebrow">Creative Assets</p>
-              <h2>Telegram Emoji Packs</h2>
-            </div>
-            
-            <div className="emoji-grid">
-              {emojiSets.map((pack) => (
-                <a key={pack.id} href={pack.href} target="_blank" rel="noreferrer" className="emoji-card">
-                  <div className="emoji-card-glass">
-                    <div className="emoji-card-header">
-                      {pack.image && (
-                        <div className="emoji-image">
-                          {pack.image.endsWith('.json') ? (
-                            <Player
-                              autoplay
-                              loop
-                              src={pack.image}
-                              style={{ height: '100%', width: '100%' }}
-                            />
-                          ) : (
-                            <img src={pack.image} alt={pack.name} loading="lazy" />
-                          )}
-                        </div>
+        <section className="band band-ink" id="work">
+          <div className="shell">
+            <p className="label">Работы</p>
+            <h2 className="display">
+              Каждый проект
+              <br />
+              решает задачу.
+            </h2>
+          </div>
+
+          <div className="shell work-list">
+            {projects.map((project, index) => (
+              <article className="work-card" key={project.id}>
+                <div className="work-media">
+                  {project.image ? (
+                    <img src={project.image} alt={project.name} loading="lazy" />
+                  ) : (
+                    <span className="media-mark" aria-hidden="true">
+                      {project.name}
+                    </span>
+                  )}
+                </div>
+
+                <div className="work-copy">
+                  <p className="label label-num">{String(index + 1).padStart(2, '0')}</p>
+                  <h3 className="heading">{project.name}</h3>
+                  <p className="work-lead">{project.description}</p>
+                  <p className="work-body">{project.value}</p>
+
+                  <ul className="chips" aria-label={`Стек ${project.name}`}>
+                    {project.stack.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+
+                  {project.links?.length > 0 && (
+                    <div className="pill-row pill-row-tight">
+                      {project.links.map((link, idx) =>
+                        link.href ? (
+                          <a
+                            key={`${project.id}-link-${idx}`}
+                            className="pill pill-light"
+                            href={link.href}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            {link.label} ↗
+                          </a>
+                        ) : (
+                          <span key={`${project.id}-link-${idx}`} className="pill pill-muted">
+                            {link.label}
+                          </span>
+                        )
                       )}
-                      <h3 className="emoji-name">{pack.name}</h3>
                     </div>
-                    <div className="emoji-stats">
-                      {pack.count && (
-                        <div className="stat-box">
-                          <span className="stat-label">Emojis</span>
-                          <span className="stat-value">{pack.count}</span>
-                        </div>
-                      )}
-                      <div className="stat-box">
-                        <span className="stat-label">Uses</span>
-                        <span className="stat-value">{pack.uses}</span>
-                      </div>
-                      <div className="stat-box">
-                        <span className="stat-label">Installs</span>
-                        <span className="stat-value">{pack.installs}</span>
-                      </div>
-                      
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="band band-light" id="emoji">
+          <div className="shell">
+            <p className="label label-dim">Эмодзи</p>
+            <h2 className="display display-ink">
+              Пять миллионов
+              <br />
+              использований.
+            </h2>
+          </div>
+
+          <div className="shell pack-row">
+            {emojiSets.map((pack) => (
+              <a
+                key={pack.id}
+                className="pack-card"
+                href={pack.href}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <div className="pack-art">
+                  {pack.image?.endsWith('.json') ? (
+                    <LottiePlayer src={pack.image} className="pack-anim" />
+                  ) : (
+                    <img src={pack.image} alt={pack.name} loading="lazy" />
+                  )}
+                </div>
+
+                <h3 className="heading heading-sm">{pack.name}</h3>
+
+                <dl className="pack-stats">
+                  {pack.count && (
+                    <div>
+                      <dt>Эмодзи</dt>
+                      <dd>{pack.count}</dd>
                     </div>
+                  )}
+                  <div>
+                    <dt>Использований</dt>
+                    <dd>{pack.uses}</dd>
                   </div>
-                </a>
-              ))}
-            </div>
+                  <div>
+                    <dt>Установок</dt>
+                    <dd>{pack.installs}</dd>
+                  </div>
+                </dl>
+
+                <span className="pack-cta">Добавить пак ↗</span>
+              </a>
+            ))}
+          </div>
+        </section>
+
+        <section className="band band-ink" id="concepts">
+          <div className="shell">
+            <p className="label">Концепты и анимации</p>
+            <h2 className="display">
+              То, что делалось
+              <br />
+              для себя.
+            </h2>
+          </div>
+
+          <div className="shell concept-list">
+            {concepts.map((concept) => (
+              <article className="concept-card" key={concept.id}>
+                <div className="concept-art">
+                  {concept.src ? (
+                    concept.type === 'video' ? (
+                      <video src={concept.src} autoPlay loop muted playsInline />
+                    ) : (
+                      <img src={concept.src} alt={concept.title} loading="lazy" />
+                    )
+                  ) : (
+                    <span className="media-mark" aria-hidden="true">
+                      {concept.title}
+                    </span>
+                  )}
+                </div>
+
+                <div className="concept-meta">
+                  <time className="concept-date" dateTime={concept.date}>
+                    {formatConceptDate(concept.date)}
+                  </time>
+                  <h3 className="heading heading-sm">{concept.title}</h3>
+                  <p className="concept-text">{concept.description}</p>
+                </div>
+              </article>
+            ))}
           </div>
         </section>
 
         {designWorks.length > 0 && (
-          <section className="design-works" id="design">
-            <div className="container">
-              <div className="section-head">
-                <p className="eyebrow">Creative</p>
-                <h2>Design & Motion</h2>
-              </div>
-              
-              <div className="design-grid">
-                {designWorks.map((work) => (
-                  <div key={work.id} className="design-card">
+          <section className="band band-light" id="design">
+            <div className="shell">
+              <p className="label label-dim">Дизайн и моушн</p>
+              <h2 className="display display-ink">Движение в деталях.</h2>
+            </div>
+
+            <div className="shell concept-list">
+              {designWorks.map((work) => (
+                <article className="concept-card" key={work.id}>
+                  <div className="concept-art">
                     {work.type === 'video' ? (
-                      <video 
-                        src={work.src} 
-                        autoPlay 
-                        loop 
-                        muted 
-                        playsInline 
-                        className="design-media"
-                      />
+                      <video src={work.src} autoPlay loop muted playsInline />
                     ) : (
-                      <img src={work.src} alt={work.title} loading="lazy" className="design-media" />
+                      <img src={work.src} alt={work.title} loading="lazy" />
                     )}
-                    <div className="design-overlay">
-                      <span className="design-title">{work.title}</span>
-                    </div>
                   </div>
-                ))}
-              </div>
+                  <div className="concept-meta">
+                    <h3 className="heading heading-sm">{work.title}</h3>
+                  </div>
+                </article>
+              ))}
             </div>
           </section>
         )}
 
-        <section className="contact" id="contacts">
-          <div className="container">
-            <div className="section-head">
-              <p className="eyebrow">Get in touch</p>
-              <h2>Contact</h2>
-            </div>
-            <div className="contact-body">
-              <div className="mobile-contact-toggle">
-                <button 
-                  type="button" 
-                  className={mobileContactMode === 'email' ? 'active' : ''} 
-                  onClick={() => setMobileContactMode('email')}
-                >
-                  Email
-                </button>
-                <button 
-                  type="button" 
-                  className={mobileContactMode === 'telegram' ? 'active' : ''} 
-                  onClick={() => setMobileContactMode('telegram')}
-                >
-                  Telegram
-                </button>
-              </div>
+        <section className="band band-dark contact" id="contacts">
+          <div className="shell">
+            <p className="label">Контакты</p>
+            <h2 className="display">
+              Расскажите
+              <br />
+              о задаче.
+            </h2>
 
-              <div className={`contact-text contact-link-email ${isMobile ? 'mobile-mode-' + mobileContactMode : ''}`}>
-                <a href={isMobile && mobileContactMode === 'telegram' ? 'https://t.me/syumer' : 'mailto:mail@syumer.com'} data-tooltip="Почта" className="email-part muted">mail@</a>
-                <a href={isMobile && mobileContactMode === 'email' ? 'mailto:mail@syumer.com' : 'https://t.me/syumer'} data-tooltip="Telegram" target="_blank" rel="noreferrer" className="email-part highlight-wrap">
-                  <span className="highlight">syumer</span>
+            <div className="mobile-contact-toggle">
+              <button
+                type="button"
+                className={mobileContactMode === 'email' ? 'active' : ''}
+                onClick={() => setMobileContactMode('email')}
+              >
+                Почта
+              </button>
+              <button
+                type="button"
+                className={mobileContactMode === 'telegram' ? 'active' : ''}
+                onClick={() => setMobileContactMode('telegram')}
+              >
+                Telegram
+              </button>
+            </div>
+
+            <div className={`contact-email ${isMobile ? 'mobile-mode-' + mobileContactMode : ''}`}>
+              <a
+                href={
+                  isMobile && mobileContactMode === 'telegram'
+                    ? 'https://t.me/syumer'
+                    : 'mailto:mail@syumer.com'
+                }
+                data-tooltip="Почта"
+                className="email-part muted"
+              >
+                mail@
+              </a>
+              <a
+                href={
+                  isMobile && mobileContactMode === 'email'
+                    ? 'mailto:mail@syumer.com'
+                    : 'https://t.me/syumer'
+                }
+                data-tooltip="Telegram"
+                target="_blank"
+                rel="noreferrer"
+                className="email-part highlight-wrap"
+              >
+                <span className="highlight">syumer</span>
+              </a>
+              <a
+                href={
+                  isMobile && mobileContactMode === 'telegram'
+                    ? 'https://t.me/syumer'
+                    : 'mailto:mail@syumer.com'
+                }
+                data-tooltip="Почта"
+                className="email-part muted"
+              >
+                .com
+              </a>
+            </div>
+
+            <div className="pill-row">
+              {profile.contacts.map((contact) => (
+                <a
+                  key={`contact-${contact.label}`}
+                  className={`pill ${contact.label === 'Telegram' ? 'pill-light' : 'pill-glass'}`}
+                  href={contact.href}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {contact.label} · {contact.handle} ↗
                 </a>
-                <a href={isMobile && mobileContactMode === 'telegram' ? 'https://t.me/syumer' : 'mailto:mail@syumer.com'} data-tooltip="Почта" className="email-part muted">.com</a>
-              </div>
+              ))}
             </div>
           </div>
         </section>
       </main>
 
       <footer className="site-footer">
-        <div className="container footer-wrap">
-          <p>
-            {profile.name} <span>{profile.role}</span>
-          </p>
-          <div className="footer-links">
-            {profile.contacts.map((contact) => (
-              <a key={`footer-${contact.label}`} href={contact.href} target="_blank" rel="noreferrer">
-                {contact.handle}
-              </a>
-            ))}
-          </div>
+        <div className="shell footer-row">
+          <span>
+            {profile.name} — {profile.role}
+          </span>
+          <span>© {new Date().getFullYear()}</span>
         </div>
       </footer>
     </>
