@@ -24,7 +24,29 @@ export const profile = {
   ],
 }
 
+// Ссылки на ботов всегда несут метку источника ?start=syumer_com.
+const BOT_START = '?start=syumer_com'
+
 export const projects = [
+  {
+    id: 'alert-mod',
+    name: 'Alert Mod',
+    description: 'Многофункциональный Telegram-бот прокачки телеграм аккаунта',
+    value: 'Бот умеет: уведомлять про удаление/редактирование сообщений собеседником, спрашивать у AI прямо в чате, вести серии общений, создавать стикер-цитаты и многое другое.',
+    stack: ['Python', 'aiogram', 'PostgreSQL', 'yt-dlp', 'Telegram Business API'],
+    image: '/images/cases/business-chat.jpg',
+    links: [{ label: 'Open bot', href: `https://t.me/AlertModBot${BOT_START}` }],
+  },
+  {
+    id: 'slovu-bot',
+    name: 'Slovu Bot',
+    description: 'Telegram-бот, который превращает голосовые, кружки и видео в текст.',
+    value:
+      'В личке — просто пришли файл. В группе бот сам отвечает расшифровкой на голосовые и кружки, а любое другое сообщение разберёт, если ответить на него ником @SlovuBot. Так же он работает и в чатах, где его нет вообще: ответил ником — получил текст, добавлять бота и выдавать права не нужно.',
+    stack: ['Python', 'aiogram', 'PostgreSQL', 'aiohttp', 'asyncio'],
+    image: '/images/cases/slovu-bot.png',
+    links: [{ label: 'Open bot', href: `https://t.me/SlovuBot${BOT_START}` }],
+  },
   {
     id: 'pravka-robot',
     name: 'Pravka Robot',
@@ -32,16 +54,7 @@ export const projects = [
     value: 'Снимает рутинную работу с админов телеграм-каналов. Умеет: автоматически добавлять подпись, заменять слова, вшивать ссылки, ставить первую реакцию и многое другое.',
     stack: ['Python', 'aiogram', 'PostgreSQL', 'Pyrogram', 'Telegram Stars'],
     image: '/images/cases/pravka.png',
-    links: [{ label: 'Open bot', href: 'https://t.me/pravka_robot?start=syumer_com' }],
-  },
-  {
-    id: 'alert-tg',
-    name: 'Alert TG',
-    description: 'Многофункциональный Telegram-бот прокачки телеграм аккаунта',
-    value: 'Бот умеет: уведомлять про удаление/редактирование сообщений собеседником, спрашивать у AI прямо в чате, вести серии общений, создавать стикер-цитаты и многое другое.',
-    stack: ['Python', 'aiogram', 'PostgreSQL', 'yt-dlp', 'Telegram Business API'],
-    image: '/images/cases/business-chat.jpg',
-    links: [{ label: 'Open bot', href: 'https://t.me/AlerTG_t_bot' }],
+    links: [{ label: 'Open bot', href: `https://t.me/pravka_robot${BOT_START}` }],
   },
   {
     id: 'music-tg',
@@ -50,6 +63,7 @@ export const projects = [
     value: 'Позволяет слушать любимые треки из Избранного, личных чатов и каналов с удобным интерфейсом без необходимости скачивания.',
     stack: ['React', 'TypeScript', 'Vite', '@mtcute/web'],
     image: '/images/cases/music-tg.jpg',
+    // Это веб-приложение, а не бот, поэтому метки ?start здесь нет.
     links: [{ label: 'Open app', href: 'https://marsen5689.github.io/music_tg/' }],
   },
   {
@@ -61,19 +75,6 @@ export const projects = [
     image: '/images/cases/ai-posts.png',
     links: [{ label: 'Private' }],
   },
-  {
-    id: 'slovu-bot',
-    name: 'Slovu Bot',
-    description: 'Telegram-бот, который превращает голосовые, кружки и видео в текст.',
-    value:
-      'В личке — просто пришли файл. В группе бот сам отвечает расшифровкой на голосовые и кружки, а любое другое сообщение разберёт, если ответить на него ником @SlovuBot. Так же он работает и в чатах, где его нет вообще: ответил ником — получил текст, добавлять бота и выдавать права не нужно.',
-    stack: ['Python', 'aiogram', 'PostgreSQL', 'aiohttp', 'asyncio'],
-    // Положите обложку в public/images/cases/ и укажите путь здесь —
-    // без неё карточка покажет типографскую заглушку.
-    image: null,
-    links: [{ label: 'Open bot', href: 'https://t.me/SlovuBot' }],
-  },
-
 ]
 
 export const emojiSets = [
