@@ -291,13 +291,55 @@ video {
    -------------------------------------------------------------------------- */
 
 .hero {
+  position: relative;
   padding-top: 160px;
   overflow: hidden;
+  /* Starting point before the pointer is ever seen. */
+  --gx: 72%;
+  --gy: 38%;
+}
+
+/* Soft light trailing the cursor. Clipped to the hero, so it never bleeds
+   onto the light bands below. */
+.hero-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 820px;
+  height: 820px;
+  margin: -410px 0 0 -410px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  transform: translate3d(var(--gx), var(--gy), 0);
+  background: radial-gradient(
+    circle closest-side,
+    rgba(255, 255, 255, 0.13),
+    rgba(255, 255, 255, 0.05) 42%,
+    rgba(255, 255, 255, 0) 72%
+  );
+  will-change: transform;
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: 48px;
 }
 
 .hero-art {
-  margin: 72px auto 0;
-  width: min(520px, 74vw);
+  justify-self: end;
+  width: 100%;
+  max-width: 520px;
+}
+
+.hero-art img {
+  transform: translate3d(var(--mx, 0px), var(--my, 0px), 0);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 
 /* --------------------------------------------------------------------------
@@ -663,6 +705,22 @@ video {
     padding-top: 128px;
   }
 
+  .hero-inner {
+    grid-template-columns: 1fr;
+    gap: 48px;
+  }
+
+  .hero-art {
+    justify-self: center;
+    max-width: 340px;
+  }
+
+  .hero-glow {
+    width: 520px;
+    height: 520px;
+    margin: -260px 0 0 -260px;
+  }
+
   .topbar-pill {
     gap: 16px;
     padding: 10px 16px;
@@ -746,5 +804,9 @@ video {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+
+  .hero-art img {
+    transform: none;
   }
 }

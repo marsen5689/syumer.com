@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { profile, projects, seo, emojiSets, concepts, designWorks } from './data/siteContent'
 import LottiePlayer from './LottiePlayer'
 import './styles.css'
@@ -28,7 +28,54 @@ function formatConceptDate(value) {
   return DATE_FORMAT.format(parsed).replace(/\s*г\.\s*$/, '')
 }
 
+/**
+ * Drives the hero: a soft light that trails the cursor and a small parallax
+ * offset on the portrait. Both are written as CSS custom properties on the
+ * section, so React never re-renders while the pointer moves.
+ */
+function useHeroPointer() {
+  const heroRef = useRef(null)
+
+  useEffect(() => {
+    const hero = heroRef.current
+    if (!hero) return
+    if (window.matchMedia('(hover: none)').matches) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    let frame = 0
+    let point = null
+
+    const apply = () => {
+      frame = 0
+      if (!point) return
+      const rect = hero.getBoundingClientRect()
+      if (!rect.width || !rect.height) return
+
+      const x = point.x - rect.left
+      const y = point.y - rect.top
+      hero.style.setProperty('--gx', `${x}px`)
+      hero.style.setProperty('--gy', `${y}px`)
+      hero.style.setProperty('--mx', `${(x / rect.width - 0.5) * 30}px`)
+      hero.style.setProperty('--my', `${(y / rect.height - 0.5) * 24}px`)
+    }
+
+    const onMove = (event) => {
+      point = { x: event.clientX, y: event.clientY }
+      if (!frame) frame = requestAnimationFrame(apply)
+    }
+
+    window.addEventListener('pointermove', onMove, { passive: true })
+    return () => {
+      window.removeEventListener('pointermove', onMove)
+      if (frame) cancelAnimationFrame(frame)
+    }
+  }, [])
+
+  return heroRef
+}
+
 function App() {
+  const heroRef = useHeroPointer()
   const [mobileContactMode, setMobileContactMode] = useState('email')
   const isMobile = useIsMobile()
 
@@ -55,28 +102,32 @@ function App() {
       </header>
 
       <main id="top">
-        <section className="band band-dark hero">
-          <div className="shell">
-            <p className="label">Marsen · {profile.role}</p>
-            <h1 className="display">
-              Telegram-боты
-              <br />
-              и автоматизация.
-            </h1>
-            <p className="lead lead-dark">{profile.about}</p>
+        <section className="band band-dark hero" ref={heroRef}>
+          <div className="hero-glow" aria-hidden="true" />
 
-            <div className="pill-row">
-              <a className="pill pill-glass" href="#work">
-                Проекты
-              </a>
-              <a className="pill pill-glass" href="#contacts">
-                Контакты
-              </a>
+          <div className="shell hero-inner">
+            <div className="hero-copy">
+              <p className="label">Marsen · {profile.role}</p>
+              <h1 className="display">
+                Telegram-боты
+                <br />
+                и автоматизация.
+              </h1>
+              <p className="lead lead-dark">{profile.about}</p>
+
+              <div className="pill-row">
+                <a className="pill pill-glass" href="#work">
+                  Проекты
+                </a>
+                <a className="pill pill-glass" href="#contacts">
+                  Контакты
+                </a>
+              </div>
             </div>
-          </div>
 
-          <div className="hero-art">
-            <img src="/images/3d_models.png" alt="" />
+            <div className="hero-art">
+              <img src="/images/3d_models.png" alt="" />
+            </div>
           </div>
         </section>
 
