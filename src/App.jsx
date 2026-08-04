@@ -231,7 +231,7 @@ function App() {
               занимаюсь.
             </h2>
             <p className="lead lead-light">
-              Пишу ботов на Python и веб-приложения на React, делаю анимации. Почти всё — вокруг
+              Пишу ботов в Telegram и веб-приложения на React, делаю анимации. Почти всё — вокруг
               Telegram: боты, мини-приложения, наборы эмодзи. Здесь собрано то, что уже работает.
             </p>
           </div>
@@ -387,10 +387,17 @@ function App() {
           <div className="shell concept-list">
             {concepts.map((concept) => (
               <article className="concept-card" key={concept.id}>
-                <div className="concept-art">
+                <div className={`concept-art ${concept.src ? '' : 'is-placeholder'}`}>
                   {concept.src ? (
                     concept.type === 'video' ? (
-                      <video src={concept.src} autoPlay loop muted playsInline />
+                      <video
+                        src={concept.src}
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        preload="metadata"
+                      />
                     ) : (
                       <img src={concept.src} alt={concept.title} loading="lazy" />
                     )

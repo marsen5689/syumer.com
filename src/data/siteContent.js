@@ -108,33 +108,33 @@ export const emojiSets = [
 ]
 
 // Раздел «Концепты и анимации».
-// ВНИМАНИЕ: записи ниже — заглушки, чтобы был виден макет раздела.
-// Замените title / date / description на настоящие, а files положите
-// в public/images/concepts/ и укажите src (png, jpg или mp4).
+// Файлы кладите в public/images/concepts/ или public/images/animation/
+// и указывайте путь в src. Даты сейчас проставлены по дате добавления
+// файлов — замените на настоящие даты создания.
 export const concepts = [
   {
-    id: 'concept-1',
-    title: 'Название концепта',
-    date: '2026-05-14',
-    description: 'Краткое описание в одну-две строки — замените на своё.',
-    src: null,
+    id: 'send-telegram-stars',
+    title: 'Отправка Telegram Stars',
+    date: '2026-08-03',
+    description: '⭐️ Концепция того, как могла бы выглядеть отправка "Telegram Stars" вместе с сообщением.',
+    src: '/images/concepts/send-start.png',
     type: 'image',
   },
   {
-    id: 'concept-2',
-    title: 'Название концепта',
-    date: '2026-02-03',
-    description: 'Краткое описание в одну-две строки — замените на своё.',
-    src: null,
-    type: 'image',
+    id: 'anim-tvoyemoji',
+    title: 'TvoyEmoji Bot',
+    date: '2026-08-04',
+    description: 'Анимация, демонстрирующая работу бота @TvoyEmoji_bot.',
+    src: '/images/animation/anim-tvoyemoji.mp4',
+    type: 'video',
   },
   {
-    id: 'concept-3',
-    title: 'Название концепта',
-    date: '2025-11-20',
-    description: 'Краткое описание в одну-две строки — замените на своё.',
-    src: null,
-    type: 'image',
+    id: 'anim-quicksbot',
+    title: 'QuicksBot',
+    date: '2026-08-04',
+    description: 'Анимация, демонстрирующая работу бота QuicksBot.',
+    src: '/images/animation/anim-quicksbot.mp4',
+    type: 'video',
   },
 ]
 
