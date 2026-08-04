@@ -174,6 +174,7 @@ function App() {
   const heroRef = useRef(null)
   const [mobileContactMode, setMobileContactMode] = useState('email')
   const [workView, setWorkView] = useState(readStoredView)
+  const [openProjects, setOpenProjects] = useState([])
   const isMobile = useIsMobile()
   const activeSection = useActiveSection()
 
@@ -182,6 +183,12 @@ function App() {
   const changeWorkView = (value) => {
     setWorkView(value)
     storeView(value)
+  }
+
+  const toggleProject = (id) => {
+    setOpenProjects((current) =>
+      current.includes(id) ? current.filter((item) => item !== id) : [...current, id]
+    )
   }
 
   useEffect(() => {
@@ -218,9 +225,8 @@ function App() {
             <div className="hero-copy">
               <p className="label">Marsen · {profile.role}</p>
               <h1 className="display">
-                Telegram-боты
-                <br />
-                и автоматизация
+                <span className="line">Telegram-боты</span>{' '}
+                <span className="line">и автоматизация</span>
               </h1>
               <p className="lead lead-dark">{profile.about}</p>
 
@@ -289,54 +295,71 @@ function App() {
           </div>
 
           <div className={`shell work-list ${workView === 'grid' ? 'is-grid' : 'is-rows'}`}>
-            {projects.map((project, index) => (
-              <article className="work-card" key={project.id}>
-                <div className="work-media">
-                  {project.image ? (
-                    <img src={project.image} alt={project.name} loading="lazy" />
-                  ) : (
-                    <span className="media-mark" aria-hidden="true">
-                      {project.name}
+            {projects.map((project) => {
+              const isOpen = openProjects.includes(project.id)
+              return (
+                <article className={`work-card ${isOpen ? 'is-open' : ''}`} key={project.id}>
+                  <button
+                    className="work-head"
+                    type="button"
+                    onClick={() => toggleProject(project.id)}
+                    aria-expanded={isOpen}
+                  >
+                    <span className="work-media">
+                      {project.image ? (
+                        <img src={project.image} alt="" loading="lazy" />
+                      ) : (
+                        <span className="thumb-mark" aria-hidden="true">
+                          {project.name.charAt(0)}
+                        </span>
+                      )}
                     </span>
-                  )}
-                </div>
 
-                <div className="work-copy">
-                  <p className="label label-num">{String(index + 1).padStart(2, '0')}</p>
-                  <h3 className="heading">{project.name}</h3>
-                  <p className="work-lead">{project.description}</p>
-                  <p className="work-body">{project.value}</p>
+                    <span className="work-bar">
+                      <span className="work-name">{project.name}</span>
+                      <span className="work-toggle" aria-hidden="true">
+                        {isOpen ? '−' : '+'}
+                      </span>
+                    </span>
+                  </button>
 
-                  <ul className="chips" aria-label={`Стек ${project.name}`}>
-                    {project.stack.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
+                  <div className="work-details">
+                    <div className="work-details-inner">
+                      <p className="work-lead">{project.description}</p>
+                      <p className="work-body">{project.value}</p>
 
-                  {project.links?.length > 0 && (
-                    <div className="pill-row pill-row-tight">
-                      {project.links.map((link, idx) =>
-                        link.href ? (
-                          <a
-                            key={`${project.id}-link-${idx}`}
-                            className="pill pill-light"
-                            href={link.href}
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            {link.label} ↗
-                          </a>
-                        ) : (
-                          <span key={`${project.id}-link-${idx}`} className="pill pill-muted">
-                            {link.label}
-                          </span>
-                        )
+                      <ul className="chips" aria-label={`Стек ${project.name}`}>
+                        {project.stack.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+
+                      {project.links?.length > 0 && (
+                        <div className="pill-row pill-row-tight">
+                          {project.links.map((link, idx) =>
+                            link.href ? (
+                              <a
+                                key={`${project.id}-link-${idx}`}
+                                className="pill pill-light"
+                                href={link.href}
+                                target="_blank"
+                                rel="noreferrer"
+                              >
+                                {link.label} ↗
+                              </a>
+                            ) : (
+                              <span key={`${project.id}-link-${idx}`} className="pill pill-muted">
+                                {link.label}
+                              </span>
+                            )
+                          )}
+                        </div>
                       )}
                     </div>
-                  )}
-                </div>
-              </article>
-            ))}
+                  </div>
+                </article>
+              )
+            })}
           </div>
         </section>
 
@@ -396,9 +419,9 @@ function App() {
           <div className="shell">
             <p className="label">Концепты и анимации</p>
             <h2 className="display">
-              Личные
+              Идеи
               <br />
-              эксперименты
+              и прототипы
             </h2>
           </div>
 

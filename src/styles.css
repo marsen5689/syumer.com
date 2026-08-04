@@ -180,6 +180,19 @@ video {
   color: var(--on-paper);
 }
 
+/* Each line breaks as a whole or not at all, so a stray "и" can never end
+   up alone on its own line. */
+.display .line {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* The hero headline shares a row with the portrait, so it gets less width
+   than the full-bleed section headings and a slightly smaller ceiling. */
+.hero .display {
+  font-size: clamp(38px, 5.6vw, 74px);
+}
+
 .heading {
   margin: 0;
   font-size: clamp(26px, 3.4vw, 34px);
@@ -414,74 +427,133 @@ video {
   background: var(--glass-fill);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+  overflow: hidden;
+  transition: border-color 0.2s ease;
 }
 
-/* Rows — one wide card per line, image and copy side by side. */
-.work-list.is-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
+.work-card.is-open,
+.work-card:hover {
+  border-color: rgba(255, 255, 255, 0.22);
 }
 
-.is-rows .work-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: center;
-  gap: 56px;
-  padding: 32px;
-}
-
-.is-rows .work-card:nth-child(even) .work-media {
-  order: 2;
-}
-
-/* Grid — two smaller stacked cards per row, with more room inside. */
-.work-list.is-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
-}
-
-.is-grid .work-card {
-  display: flex;
-  flex-direction: column;
-  padding: 24px;
-}
-
-.is-grid .work-media {
-  aspect-ratio: 16 / 10;
-}
-
-.is-grid .work-copy {
-  padding: 28px 4px 4px;
-}
-
-.is-grid .work-copy .heading {
-  font-size: clamp(22px, 2.2vw, 26px);
-}
-
-.is-grid .work-lead {
-  font-size: 16px;
-}
-
-.is-grid .work-body {
-  font-size: 15px;
+/* The whole card face is the control: artwork, then a bar with the name
+   and the round toggle. */
+.work-head {
+  display: block;
+  width: 100%;
+  padding: 10px 10px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
 .work-media {
-  position: relative;
   display: grid;
   place-items: center;
-  border-radius: var(--r-tile);
+  border-radius: 24px;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.04);
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 10;
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .work-media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.thumb-mark {
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.work-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 13px 5px 13px 9px;
+}
+
+.work-name {
+  font-size: clamp(18px, 1.5vw, 21px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+  color: var(--on-ink);
+}
+
+.work-toggle {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: var(--r-pill);
+  font-size: 22px;
+  line-height: 1;
+  color: var(--on-ink);
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.work-head:hover .work-toggle,
+.work-card.is-open .work-toggle {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: var(--ink);
+}
+
+/* Collapsible body — the 0fr/1fr grid animates without a fixed height. */
+.work-details {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.32s ease;
+}
+
+.work-card.is-open .work-details {
+  grid-template-rows: 1fr;
+}
+
+.work-details-inner {
+  overflow: hidden;
+  padding: 0 16px;
+}
+
+.work-card.is-open .work-details-inner {
+  padding-bottom: 22px;
+}
+
+/* Grid — three per row, so a card stays a card and not a poster. */
+.work-list.is-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  align-items: start;
+  gap: 14px;
+}
+
+/* Rows — one strip per line, artwork shrunk to a side panel. */
+.work-list.is-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.is-rows .work-head {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  padding: 10px;
+}
+
+.is-rows .work-bar {
+  padding: 0 6px 0 0;
 }
 
 /* Concept media keeps its own proportions: no fixed frame means no bars of
@@ -517,21 +589,21 @@ video {
 }
 
 .work-lead {
-  margin: 20px 0 0;
-  font-size: 17px;
+  margin: 4px 0 0;
+  font-size: 16px;
   line-height: 1.45;
   color: var(--on-ink);
 }
 
 .work-body {
-  margin: 12px 0 0;
-  font-size: 17px;
+  margin: 10px 0 0;
+  font-size: 15px;
   line-height: 1.45;
   color: var(--on-ink-dim);
 }
 
 .chips {
-  margin: 24px 0 0;
+  margin: 18px 0 0;
   padding: 0;
   list-style: none;
   display: flex;
@@ -864,24 +936,44 @@ video {
   .work-list.is-rows {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 10px;
   }
 
-  .is-rows .work-card,
-  .is-grid .work-card {
-    display: flex;
-    flex-direction: column;
+  /* On a phone both views are the same stacked card. */
+  .is-rows .work-head {
+    display: block;
+    padding: 8px 8px 0;
     gap: 0;
-    padding: 20px;
   }
 
-  .is-rows .work-card:nth-child(even) .work-media {
-    order: 0;
+  .is-rows .work-bar {
+    padding: 12px 4px 12px 8px;
   }
 
-  .is-rows .work-copy,
-  .is-grid .work-copy {
-    padding: 24px 2px 2px;
+  .work-head {
+    padding: 8px 8px 0;
+  }
+
+  .work-media {
+    border-radius: 20px;
+  }
+
+  .work-bar {
+    padding: 14px 4px 14px 8px;
+  }
+
+  .work-toggle {
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
+  }
+
+  .work-details-inner {
+    padding: 0 12px;
+  }
+
+  .work-card.is-open .work-details-inner {
+    padding-bottom: 18px;
   }
 
   .band-head {
