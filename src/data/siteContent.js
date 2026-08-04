@@ -125,6 +125,8 @@ export const concepts = [
     title: 'TvoyEmoji Bot',
     date: '2026-08-04',
     description: 'Анимация, демонстрирующая работу бота @TvoyEmoji_bot.',
+    // Ник из description становится ссылкой на бота.
+    bot: { handle: '@TvoyEmoji_bot', href: `https://t.me/TvoyEmoji_bot${BOT_START}` },
     src: '/images/animation/anim-tvoyemoji.mp4',
     type: 'video',
   },
@@ -132,7 +134,8 @@ export const concepts = [
     id: 'anim-quicksbot',
     title: 'QuicksBot',
     date: '2026-08-04',
-    description: 'Анимация, демонстрирующая работу бота QuicksBot.',
+    description: 'Анимация, демонстрирующая работу бота @QuicksBot.',
+    bot: { handle: '@QuicksBot', href: `https://t.me/QuicksBot${BOT_START}` },
     src: '/images/animation/anim-quicksbot.mp4',
     type: 'video',
   },

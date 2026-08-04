@@ -24,6 +24,10 @@
   --glass-strong: rgba(255, 255, 255, 0.12);
   --shade-line: rgba(5, 5, 5, 0.14);
 
+  /* Links inside body copy */
+  --link-blue: #8fb6ff;
+  --link-blue-bright: #b3cdff;
+
   /* Type */
   --font: 'SF Pro Display', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Inter',
     'Helvetica Neue', 'Segoe UI', sans-serif;
@@ -671,6 +675,18 @@ video {
   font-size: 16px;
   line-height: 1.45;
   color: var(--on-ink-dim);
+}
+
+/* The only chromatic note on the page — kept soft so it reads as a link
+   without breaking the monochrome palette. */
+.concept-link {
+  color: var(--link-blue);
+  transition: color 0.2s ease;
+}
+
+.concept-link:hover {
+  color: var(--link-blue-bright);
+  text-decoration: underline;
 }
 
 /* --------------------------------------------------------------------------

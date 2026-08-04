@@ -21,6 +21,24 @@ function useIsMobile() {
 
 const DATE_FORMAT = new Intl.DateTimeFormat('ru-RU', { month: 'long', year: 'numeric' })
 
+/** Renders a concept description, turning the bot handle into a link. */
+function ConceptText({ concept }) {
+  const { bot, description } = concept
+  const parts = bot ? description.split(bot.handle) : [description]
+
+  if (parts.length === 1) return <p className="concept-text">{description}</p>
+
+  return (
+    <p className="concept-text">
+      {parts[0]}
+      <a className="concept-link" href={bot.href} target="_blank" rel="noreferrer">
+        {bot.handle}
+      </a>
+      {parts.slice(1).join(bot.handle)}
+    </p>
+  )
+}
+
 function formatConceptDate(value) {
   const parsed = new Date(value)
   if (Number.isNaN(parsed.getTime())) return value
@@ -202,7 +220,7 @@ function App() {
               <h1 className="display">
                 Telegram-боты
                 <br />
-                и автоматизация.
+                и автоматизация
               </h1>
               <p className="lead lead-dark">{profile.about}</p>
 
@@ -228,7 +246,7 @@ function App() {
             <h2 className="display display-ink">
               Чем я
               <br />
-              занимаюсь.
+              занимаюсь
             </h2>
             <p className="lead lead-light">
               Пишу ботов в Telegram и веб-приложения на React, делаю анимации. Почти всё — вокруг
@@ -243,9 +261,9 @@ function App() {
               <div>
                 <p className="label">Проекты</p>
                 <h2 className="display">
-                  Что уже
+                  Боты, сервисы
                   <br />
-                  работает.
+                  и приложения
                 </h2>
               </div>
 
@@ -326,9 +344,9 @@ function App() {
           <div className="shell">
             <p className="label label-dim">Эмодзи</p>
             <h2 className="display display-ink">
-              Наборы эмодзи
+              Анимированные
               <br />
-              для Telegram.
+              наборы эмодзи
             </h2>
           </div>
 
@@ -380,7 +398,7 @@ function App() {
             <h2 className="display">
               Личные
               <br />
-              эксперименты.
+              эксперименты
             </h2>
           </div>
 
@@ -413,7 +431,7 @@ function App() {
                     {formatConceptDate(concept.date)}
                   </time>
                   <h3 className="heading heading-sm">{concept.title}</h3>
-                  <p className="concept-text">{concept.description}</p>
+                  <ConceptText concept={concept} />
                 </div>
               </article>
             ))}
@@ -424,7 +442,7 @@ function App() {
           <section className="band band-light" id="design">
             <div className="shell">
               <p className="label label-dim">Дизайн и моушн</p>
-              <h2 className="display display-ink">Графика и анимация.</h2>
+              <h2 className="display display-ink">Графика и анимация</h2>
             </div>
 
             <div className="shell concept-list">
@@ -452,7 +470,7 @@ function App() {
             <h2 className="display">
               Где меня
               <br />
-              найти.
+              найти
             </h2>
 
             <div className="mobile-contact-toggle">
