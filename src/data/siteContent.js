@@ -83,7 +83,7 @@ export const emojiSets = [
     name: 'Calendar',
     count: '54',
     installs: '35K',
-    uses: '4M+',
+    uses: '8M+',
     href: 'https://t.me/addemoji/calendar_emojii',
     image: '/images/cases/calendar.json',
   },
@@ -112,24 +112,6 @@ export const emojiSets = [
 // и указывайте путь в src. Дата — месяц создания в формате YYYY-MM.
 export const concepts = [
   {
-    id: 'send-telegram-stars',
-    title: 'Отправка Telegram Stars',
-    date: '2026-06',
-    description: '⭐️ Концепция того, как могла бы выглядеть отправка "Telegram Stars" вместе с сообщением.',
-    src: '/images/concepts/send-start.png',
-    type: 'image',
-  },
-  {
-    id: 'anim-tvoyemoji',
-    title: 'TvoyEmoji Bot',
-    date: '2026-06',
-    description: 'Анимация, демонстрирующая работу бота @TvoyEmoji_bot.',
-    // Ник из description становится ссылкой на бота.
-    bot: { handle: '@TvoyEmoji_bot', href: `https://t.me/TvoyEmoji_bot${BOT_START}` },
-    src: '/images/animation/anim-tvoyemoji.mp4',
-    type: 'video',
-  },
-  {
     id: 'anim-quicksbot',
     title: 'QuicksBot',
     date: '2026-05',
@@ -137,6 +119,23 @@ export const concepts = [
     bot: { handle: '@QuicksBot', href: `https://t.me/QuicksBot${BOT_START}` },
     src: '/images/animation/anim-quicksbot.mp4',
     type: 'video',
+  },
+  {
+    id: 'anim-tvoyemoji',
+    title: 'TvoyEmoji Bot',
+    date: '2026-06',
+    description: 'Анимация, демонстрирующая работу бота @TvoyEmoji_bot.',
+    bot: { handle: '@TvoyEmoji_bot', href: `https://t.me/TvoyEmoji_bot${BOT_START}` },
+    src: '/images/animation/anim-tvoyemoji.mp4',
+    type: 'video',
+  },
+  {
+    id: 'send-telegram-stars',
+    title: 'Отправка Telegram Stars',
+    date: '2026-06',
+    description: '⭐️ Концепция того, как могла бы выглядеть отправка "Telegram Stars" вместе с сообщением.',
+    src: '/images/concepts/send-start.png',
+    type: 'image',
   },
 ]
 

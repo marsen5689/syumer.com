@@ -181,6 +181,7 @@ function App() {
   const [mobileContactMode, setMobileContactMode] = useState('email')
   const [workView, setWorkView] = useState(readStoredView)
   const [openProjects, setOpenProjects] = useState([])
+  const [activeMedia, setActiveMedia] = useState(null)
   const isMobile = useIsMobile()
   const activeSection = useActiveSection()
 
@@ -434,7 +435,10 @@ function App() {
           <div className="shell concept-list">
             {concepts.map((concept) => (
               <article className="concept-card" key={concept.id}>
-                <div className={`concept-art ${concept.src ? '' : 'is-placeholder'}`}>
+                <div 
+                  className={`concept-art ${concept.src ? 'is-clickable' : 'is-placeholder'}`}
+                  onClick={() => concept.src && setActiveMedia(concept)}
+                >
                   {concept.src ? (
                     concept.type === 'video' ? (
                       <video
@@ -477,7 +481,7 @@ function App() {
             <div className="shell concept-list">
               {designWorks.map((work) => (
                 <article className="concept-card" key={work.id}>
-                  <div className="concept-art">
+                  <div className="concept-art is-clickable" onClick={() => setActiveMedia(work)}>
                     {work.type === 'video' ? (
                       <video src={work.src} autoPlay loop muted playsInline />
                     ) : (
@@ -582,6 +586,26 @@ function App() {
           <span>© {new Date().getFullYear()}</span>
         </div>
       </footer>
+
+      {activeMedia && (
+        <div className="lightbox" onClick={() => setActiveMedia(null)}>
+          <button className="lightbox-close" onClick={() => setActiveMedia(null)} aria-label="Закрыть">
+            ✕
+          </button>
+          <div className="lightbox-content" onClick={(e) => e.stopPropagation()}>
+            {activeMedia.type === 'video' ? (
+              <video src={activeMedia.src} autoPlay loop playsInline controls />
+            ) : (
+              <img src={activeMedia.src} alt={activeMedia.title} />
+            )}
+            {activeMedia.title && (
+              <div className="lightbox-caption">
+                <h3 className="heading heading-sm">{activeMedia.title}</h3>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </>
   )
 }

@@ -91,7 +91,7 @@ video {
 
 .band {
   position: relative;
-  padding: 120px 0;
+  padding: 64px 0 120px;
   /* Where the light sits before the pointer has ever been seen. */
   --gx: 68%;
   --gy: 32%;
@@ -121,7 +121,7 @@ video {
 
 .band + .band {
   margin-top: calc(var(--band-overlap) * -1);
-  padding-top: calc(120px + var(--band-overlap));
+  padding-top: calc(64px + var(--band-overlap));
   border-radius: var(--r-band) var(--r-band) 0 0;
 }
 
@@ -648,6 +648,25 @@ video {
   border-color: rgba(5, 5, 5, 0.24);
 }
 
+/* Make the second card slightly dark */
+.pack-card:nth-child(2) {
+  background: #242426;
+  border-color: rgba(255, 255, 255, 0.08);
+  color: var(--on-ink);
+}
+
+.pack-card:nth-child(2):hover {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.pack-card:nth-child(2) .pack-art {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.pack-card:nth-child(2) .pack-stats dt {
+  color: var(--on-ink-dim);
+}
+
 .pack-art {
   width: 84px;
   height: 84px;
@@ -885,6 +904,73 @@ video {
 }
 
 /* --------------------------------------------------------------------------
+   Lightbox
+   -------------------------------------------------------------------------- */
+
+.concept-art.is-clickable {
+  cursor: pointer;
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 8, 9, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  padding: 40px;
+}
+
+.lightbox-close {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: var(--glass-fill);
+  color: #fff;
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+  z-index: 1000;
+}
+
+.lightbox-close:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.lightbox-content {
+  position: relative;
+  max-width: 100%;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.lightbox-content img,
+.lightbox-content video {
+  max-width: 100%;
+  max-height: 85vh;
+  object-fit: contain;
+  border-radius: var(--r-card);
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.4);
+}
+
+.lightbox-caption {
+  margin-top: 16px;
+  text-align: center;
+}
+
+/* --------------------------------------------------------------------------
    Responsive
    -------------------------------------------------------------------------- */
 
@@ -896,11 +982,11 @@ video {
   }
 
   .band {
-    padding: 72px 0;
+    padding: 48px 0 72px;
   }
 
   .band + .band {
-    padding-top: calc(72px + var(--band-overlap));
+    padding-top: calc(48px + var(--band-overlap));
   }
 
   .hero {
@@ -944,7 +1030,7 @@ video {
   /* Half of a phone screen is too narrow to read a paragraph in, so an
      opened card takes the whole row. */
   .is-grid .work-card.is-open {
-    grid-column: 1 / -1;
+    /* grid-column: 1 / -1; (Removed to prevent jumping to a new row) */
   }
 
   .work-list.is-rows {
