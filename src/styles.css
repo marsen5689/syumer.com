@@ -523,6 +523,8 @@ video {
 .work-details-inner {
   overflow: hidden;
   padding: 0 16px;
+  /* A long unbroken token must never push the card wider than its column. */
+  overflow-wrap: anywhere;
 }
 
 .work-card.is-open .work-details-inner {
@@ -932,22 +934,31 @@ video {
   }
 
   /* Both views collapse to a single column on a phone. */
-  .work-list.is-grid,
-  .work-list.is-rows {
-    display: flex;
-    flex-direction: column;
+  /* The two views stay distinct on a phone: a dense two-up grid, or a
+     single-file list with the artwork shrunk to a side panel. */
+  .work-list.is-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
 
-  /* On a phone both views are the same stacked card. */
+  /* Half of a phone screen is too narrow to read a paragraph in, so an
+     opened card takes the whole row. */
+  .is-grid .work-card.is-open {
+    grid-column: 1 / -1;
+  }
+
+  .work-list.is-rows {
+    gap: 10px;
+  }
+
   .is-rows .work-head {
-    display: block;
-    padding: 8px 8px 0;
-    gap: 0;
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 12px;
+    padding: 8px;
   }
 
   .is-rows .work-bar {
-    padding: 12px 4px 12px 8px;
+    padding: 0 2px 0 0;
   }
 
   .work-head {
@@ -955,17 +966,31 @@ video {
   }
 
   .work-media {
-    border-radius: 20px;
+    border-radius: 16px;
   }
 
   .work-bar {
-    padding: 14px 4px 14px 8px;
+    gap: 8px;
+    padding: 11px 2px 11px 6px;
+  }
+
+  .work-name {
+    font-size: 16px;
+  }
+
+  .is-rows .work-name {
+    font-size: 18px;
   }
 
   .work-toggle {
-    width: 40px;
-    height: 40px;
-    font-size: 20px;
+    width: 34px;
+    height: 34px;
+    font-size: 18px;
+  }
+
+  .is-rows .work-toggle {
+    width: 38px;
+    height: 38px;
   }
 
   .work-details-inner {
