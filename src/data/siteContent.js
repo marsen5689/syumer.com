@@ -109,13 +109,12 @@ export const emojiSets = [
 
 // Раздел «Концепты и анимации».
 // Файлы кладите в public/images/concepts/ или public/images/animation/
-// и указывайте путь в src. Даты сейчас проставлены по дате добавления
-// файлов — замените на настоящие даты создания.
+// и указывайте путь в src. Дата — месяц создания в формате YYYY-MM.
 export const concepts = [
   {
     id: 'send-telegram-stars',
     title: 'Отправка Telegram Stars',
-    date: '2026-08-03',
+    date: '2026-06',
     description: '⭐️ Концепция того, как могла бы выглядеть отправка "Telegram Stars" вместе с сообщением.',
     src: '/images/concepts/send-start.png',
     type: 'image',
@@ -123,7 +122,7 @@ export const concepts = [
   {
     id: 'anim-tvoyemoji',
     title: 'TvoyEmoji Bot',
-    date: '2026-08-04',
+    date: '2026-06',
     description: 'Анимация, демонстрирующая работу бота @TvoyEmoji_bot.',
     // Ник из description становится ссылкой на бота.
     bot: { handle: '@TvoyEmoji_bot', href: `https://t.me/TvoyEmoji_bot${BOT_START}` },
@@ -133,7 +132,7 @@ export const concepts = [
   {
     id: 'anim-quicksbot',
     title: 'QuicksBot',
-    date: '2026-08-04',
+    date: '2026-05',
     description: 'Анимация, демонстрирующая работу бота @QuicksBot.',
     bot: { handle: '@QuicksBot', href: `https://t.me/QuicksBot${BOT_START}` },
     src: '/images/animation/anim-quicksbot.mp4',

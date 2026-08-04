@@ -40,7 +40,13 @@ function ConceptText({ concept }) {
 }
 
 function formatConceptDate(value) {
-  const parsed = new Date(value)
+  // "2026-06" through the Date constructor is parsed as UTC midnight, which
+  // lands in the previous month for anyone west of Greenwich. Build the date
+  // from its parts so it stays local and the month never shifts.
+  const [year, month] = String(value).split('-').map(Number)
+  const parsed =
+    year && month ? new Date(year, month - 1, 1) : new Date(value)
+
   if (Number.isNaN(parsed.getTime())) return value
   // Russian long format appends " г." — noise once the label is uppercased.
   return DATE_FORMAT.format(parsed).replace(/\s*г\.\s*$/, '')
