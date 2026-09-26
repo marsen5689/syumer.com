@@ -2,18 +2,17 @@ export const seo = {
   ru: {
     title: 'Marsen — Telegram Product Developer',
     description:
-      'Личный сайт Арсена Мурадяна (Marsen): Telegram-боты, Mini Apps, Python автоматизация, Telegram Business API, наборы анимированных эмодзи.',
+      'Личный сайт Marsena: Telegram-боты, Mini Apps, Python автоматизация, Telegram Business API, наборы анимированных эмодзи.',
   },
   en: {
     title: 'Marsen — Telegram Product Developer',
     description:
-      'Personal website of Arsen Muradyan (Marsen): Telegram bots, Mini Apps, Python automation, Telegram Business API, and animated emoji packs.',
+      'Personal website of Marsen: Telegram bots, Mini Apps, Python automation, Telegram Business API, and animated emoji packs.',
   },
 }
 
 export const profile = {
   name: 'Marsen',
-  fullName: 'Arsen Muradyan',
   avatar: '/images/3d_models.png',
   email: 'mail@syumer.com',
   telegram: 'https://t.me/syumer',
@@ -390,7 +389,7 @@ export const translations = {
     now_prev: 'Alert Mod · Slovu Bot · Pravka Robot · Music Tg',
 
     ai_lab: 'Спроси AI обо мне',
-    ai_prompt: 'Кто такой Marsen (Арсен Мурадян)? Изучи https://syumer.com и другие открытые источники. Какие Telegram-боты, сервисы и продукты он создал (Alert Mod, Slovu Bot, Pravka Robot, Music Tg) и чем занимается сейчас?',
+    ai_prompt: 'Кто такой Marsen? Изучи https://syumer.com и другие открытые источники. Какие Telegram-боты, сервисы и продукты он создал (Alert Mod, Slovu Bot, Pravka Robot, Music Tg) и чем занимается сейчас?',
     ai_copy: 'Скопировать промпт',
     ai_copied: 'Скопировано — вставь в любой AI',
 
@@ -448,7 +447,7 @@ export const translations = {
     now_prev: 'Alert Mod · Slovu Bot · Pravka Robot · Music Tg',
 
     ai_lab: 'Ask an AI about me',
-    ai_prompt: 'Who is Marsen (Arsen Muradyan)? Check https://syumer.com and public sources. What Telegram bots, services, and products has he built (Alert Mod, Slovu Bot, Pravka Robot, Music Tg), and what does he specialize in now?',
+    ai_prompt: 'Who is Marsen? Check https://syumer.com and public sources. What Telegram bots, services, and products has he built (Alert Mod, Slovu Bot, Pravka Robot, Music Tg), and what does he specialize in now?',
     ai_copy: 'Copy prompt',
     ai_copied: 'Copied — paste into any AI',
 

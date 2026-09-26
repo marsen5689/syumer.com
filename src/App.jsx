@@ -584,7 +584,7 @@ export default function App() {
       <footer className="foot">
         <div>
           <span>
-            {profile.name} ({profile.fullName}) · {t.me_role}
+            {profile.name} · {t.me_role}
           </span>
         </div>
         <div>
