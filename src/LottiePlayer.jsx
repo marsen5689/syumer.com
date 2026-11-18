@@ -14,16 +14,25 @@ export default function LottiePlayer({ src, className }) {
     const container = containerRef.current
     if (!container) return
 
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
     const animation = lottie.loadAnimation({
       container,
       renderer: 'svg',
       loop: true,
-      autoplay: true,
+      autoplay: !motionPreference.matches,
       path: src,
       rendererSettings: { preserveAspectRatio: 'xMidYMid meet' },
     })
 
-    return () => animation.destroy()
+    const updateMotion = () => {
+      if (motionPreference.matches) animation.goToAndStop(0, true)
+      else animation.play()
+    }
+    motionPreference.addEventListener('change', updateMotion)
+    return () => {
+      motionPreference.removeEventListener('change', updateMotion)
+      animation.destroy()
+    }
   }, [src])
 
   return <div ref={containerRef} className={className} aria-hidden="true" />
