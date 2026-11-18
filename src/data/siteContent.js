@@ -70,6 +70,39 @@ export const projects = [
     ],
   },
   {
+    id: 'sticker-owner',
+    name: 'Sticker Owner Bot',
+    icon: '/images/cases/sticker-owner.png',
+    image: '/images/cases/sticker-owner.png',
+    ru: {
+      tag: 'Владелец стикерпака',
+      sub: 'Бот определяет создателя набора стикеров или эмодзи, возраст его аккаунта и другие его паки',
+      desc: 'По стикеру, премиум-эмодзи или ссылке на набор бот определяет владельца (создателя) набора, оценивает возраст его аккаунта и показывает другие наборы этого же автора. Работает в любом чате, умеет отслеживать изменения наборов и имеет HTTP API.',
+      features: [
+        'Владелец набора по стикеру, премиум-эмодзи, ссылке или короткому имени',
+        'Приблизительный возраст аккаунта владельца и другие его паки',
+        'Гостевой режим в любом чате и отслеживание изменений наборов (/watch)',
+        'HTTP API с документацией Swagger / ReDoc и интерфейс на 6 языках',
+      ],
+    },
+    en: {
+      tag: 'Sticker Pack Owner',
+      sub: 'Bot that finds the creator of a sticker or emoji pack, their account age and their other packs',
+      desc: 'Send a sticker, a premium emoji or a pack link and the bot finds the pack’s owner (creator), estimates how old their account is and shows the other packs by the same author. Works in any chat, can track pack changes and has an HTTP API.',
+      features: [
+        'Pack owner from a sticker, premium emoji, link or short name',
+        'Approximate account age of the owner and their other packs',
+        'Guest mode in any chat and pack change tracking (/watch)',
+        'HTTP API with Swagger / ReDoc docs and a 6-language interface',
+      ],
+    },
+    stack: ['Python', 'aiogram', 'pyrogram', 'PostgreSQL', 'SQLAlchemy', 'OpenAPI', 'Docker'],
+    links: [
+      { label: 'Open in Telegram', labelRu: 'Открыть в Telegram', href: 'https://t.me/stikidbot' },
+      { label: 'Project page', labelRu: 'Страница проекта', href: '/sticker-owner-bot/', internal: true, secondary: true },
+    ],
+  },
+  {
     id: 'slovu-bot',
     name: 'Slovu Bot',
     gradient: 'linear-gradient(160deg, #7c6cf0, #5b4fd6)',
@@ -198,7 +231,7 @@ export const projects = [
     },
     stack: ['React', 'TypeScript', 'Vite', '@mtcute/web', 'Tailwind CSS'],
     links: [
-      { label: 'Open Web App', href: 'https://marsen5689.github.io/music_tg/', primary: true },
+      { label: 'Open Web App', labelRu: 'Открыть плеер', href: 'https://marsen5689.github.io/music_tg/', primary: true },
     ],
   },
   {

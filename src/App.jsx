@@ -1,8 +1,9 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { seo, profile, projects, emojiSets, concepts, pathMilestones, techStack, translations } from './data/siteContent'
 import { external } from './lib/external'
+import usePrefs from './lib/usePrefs'
 import { Arrow, CheckIcon, Checklist, Keycaps, Segmented } from './components/ui'
-import { AiDemo, AlertDemo, MusicDemo, PravkaDemo, SlovuDemo } from './components/demos'
+import { AiDemo, AlertDemo, MusicDemo, PravkaDemo, SlovuDemo, StickerCompact } from './components/demos'
 import Detail from './components/Detail'
 import './styles.css'
 
@@ -14,15 +15,17 @@ const demos = {
   'pravka-robot': PravkaDemo,
   'music-tg': MusicDemo,
   'ai-posts': AiDemo,
+  'sticker-owner': StickerCompact,
 }
 
-// Tile width in the 12-column grid + visual flavour per project.
+// Every project is a third-width tile in the 12-column grid; "dark" is the always-dark player.
 const projectLayout = {
   'alert-mod': 's4',
+  'sticker-owner': 's4',
   'slovu-bot': 's4',
   'pravka-robot': 's4',
-  'music-tg': 's6 dark',
-  'ai-posts': 's6',
+  'music-tg': 's4 dark',
+  'ai-posts': 's4',
 }
 
 const keys = [
@@ -32,7 +35,7 @@ const keys = [
 ]
 
 const categories = [
-  { id: 'bots', ru: 'Боты', en: 'Bots', href: '#projects', items: ['alert-mod', 'slovu-bot', 'pravka-robot'] },
+  { id: 'bots', ru: 'Боты', en: 'Bots', href: '#projects', items: ['alert-mod', 'sticker-owner', 'slovu-bot', 'pravka-robot'] },
   { id: 'web', ru: 'Web & AI', en: 'Web & AI', href: '#projects', items: ['music-tg', 'ai-posts'] },
   { id: 'emoji', ru: 'Эмодзи', en: 'Emoji', href: '#emoji', items: emojiSets.map(e => e.id) },
 ]
@@ -53,26 +56,49 @@ function SunMoon() {
 }
 
 export default function App() {
-  const [lang, setLang] = useState(() => { try { return localStorage.getItem('marsen_lang') === 'en' ? 'en' : 'ru' } catch { return 'ru' } })
-  const [theme, setTheme] = useState(() => { try { return localStorage.getItem('marsen_theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') } catch { return 'light' } })
+  const { lang, setLang, theme, setTheme } = usePrefs()
   const [active, setActive] = useState(null)
   const [copied, setCopied] = useState(false)
   const [cat, setCat] = useState('bots')
   const [steps, setSteps] = useState({ idea: true, build: true, ship: false })
+  const [dockVisible, setDockVisible] = useState(false)
+  const [inView, setInView] = useState([])
+  const panelRef = useRef(null)
   const timer = useRef(null)
 
   const t = translations[lang]
   const ru = lang === 'ru'
 
   useEffect(() => {
-    document.documentElement.lang = lang
-    document.documentElement.dataset.theme = theme
     document.title = seo[lang].title
     document.querySelector('meta[name="description"]')?.setAttribute('content', seo[lang].description)
-    try { localStorage.setItem('marsen_lang', lang); localStorage.setItem('marsen_theme', theme) } catch { /* Optional storage. */ }
-  }, [lang, theme])
+  }, [lang])
 
   useEffect(() => () => clearTimeout(timer.current), [])
+
+  // The floating dock takes over once the hero panel has scrolled out above the viewport.
+  useEffect(() => {
+    const panel = panelRef.current
+    if (!panel) return
+    const observer = new IntersectionObserver(
+      ([entry]) => setDockVisible(!entry.isIntersecting && entry.boundingClientRect.bottom < 90),
+      { rootMargin: '-70px 0px 0px 0px' },
+    )
+    observer.observe(panel)
+    return () => observer.disconnect()
+  }, [])
+
+  // Scroll-spy: which work tiles currently sit around the middle of the screen.
+  useEffect(() => {
+    const targets = categories.flatMap(c => c.items).map(id => document.getElementById(id)).filter(Boolean)
+    const visible = new Set()
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => (e.isIntersecting ? visible.add(e.target.id) : visible.delete(e.target.id)))
+      setInView([...visible])
+    }, { rootMargin: '-35% 0px -55% 0px' })
+    targets.forEach(el => observer.observe(el))
+    return () => observer.disconnect()
+  }, [])
 
   async function copyEmail() {
     try {
@@ -88,7 +114,7 @@ export default function App() {
   const currentCat = categories.find(c => c.id === cat)
   const menuRows = currentCat.items.map(id => {
     const p = projects.find(x => x.id === id) || emojiSets.find(x => x.id === id)
-    return { id, name: p.name, href: currentCat.id === 'emoji' ? '#emoji' : `#${id}` }
+    return { id, name: p.name, href: `#${id}` }
   })
   const stepItems = [
     { id: 'idea', label: ru ? 'Идея' : 'Idea' },
@@ -108,6 +134,13 @@ export default function App() {
           <a className="header-contact" href="#contact">{t.hdr_cta} <Arrow /></a>
         </div>
       </header>
+
+      <nav className={`dock${dockVisible ? ' show' : ''}`} aria-label={ru ? 'Навигация по работам' : 'Work navigation'} inert={!dockVisible}>
+        <Segmented small label={ru ? 'Что я делаю' : 'What I build'} value={cat} onChange={setCat} options={categories.map(c => ({ id: c.id, label: c[lang] }))} />
+        <div className="dock-links">
+          {menuRows.map(r => <a key={r.id} href={r.href} className={inView.includes(r.id) ? 'active' : undefined}>{r.name}</a>)}
+        </div>
+      </nav>
 
       <main className="page" id="main">
         {/* ───────── Hero ───────── */}
@@ -130,7 +163,7 @@ export default function App() {
 
           <div className="hero-side">
             <article className="card keys-card"><Keycaps keys={keys} /></article>
-            <article className="card panel-card">
+            <article className="card panel-card" ref={panelRef}>
               <Segmented label={ru ? 'Что я делаю' : 'What I build'} value={cat} onChange={setCat} options={categories.map(c => ({ id: c.id, label: c[lang] }))} />
               <div className="panel-body">
                 <ul className="menu">
@@ -147,7 +180,7 @@ export default function App() {
 
         {/* ───────── Projects ───────── */}
         <section className="section" id="projects" aria-labelledby="projects-heading">
-          <div className="section-heading"><h2 id="projects-heading">{ru ? 'Сделано мной' : 'Selected work'}</h2><p>{ru ? 'Нажимайте — всё работает' : 'Go on, they all work'}</p></div>
+          <div className="section-heading"><h2 id="projects-heading">{ru ? 'Сделано мной' : 'Selected work'}</h2></div>
           <div className="bento">
             {projects.map(p => {
               const Demo = demos[p.id]
@@ -167,10 +200,10 @@ export default function App() {
 
         {/* ───────── Emoji ───────── */}
         <section className="section" id="emoji" aria-labelledby="emoji-heading">
-          <div className="section-heading"><h2 id="emoji-heading">{ru ? 'Маленькие детали. Больше эмоций.' : 'Small details. More expression.'}</h2><p>Telegram emoji · Motion design</p></div>
+          <div className="section-heading"><h2 id="emoji-heading">{ru ? 'Маленькие детали. Больше эмоций.' : 'Small details. More expression.'}</h2></div>
           <div className="emoji-grid">
             {emojiSets.map(p => (
-              <a className="card emoji-card" key={p.id} href={p.href} {...external}>
+              <a className="card emoji-card" key={p.id} id={p.id} href={p.href} {...external}>
                 <div className="demo emoji-preview"><Suspense fallback={<span className="emoji-fallback">✦</span>}><LottiePlayer src={p.image} className="lottie-box" /></Suspense></div>
                 <div className="card-foot"><div><h3>{p.name}</h3><span className="chip">{p.count} {t.emoji_count}</span></div><span className="round-arrow"><Arrow /></span></div>
               </a>
@@ -207,7 +240,7 @@ export default function App() {
 
         {/* ───────── Concepts ───────── */}
         <section className="section" aria-labelledby="experiments-heading">
-          <div className="section-heading"><h2 id="experiments-heading">{ru ? 'Идеи в движении' : 'Ideas in motion'}</h2><p>{ru ? 'Концепты, интерфейсы и эксперименты' : 'Concepts, interfaces and experiments'}</p></div>
+          <div className="section-heading"><h2 id="experiments-heading">{ru ? 'Идеи в движении' : 'Ideas in motion'}</h2></div>
           <div className="concept-grid">
             {concepts.map(c => (
               <button key={c.id} className="card concept-card" onClick={() => setActive(c)} aria-haspopup="dialog">

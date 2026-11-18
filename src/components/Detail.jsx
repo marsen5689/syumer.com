@@ -45,10 +45,10 @@ export default function Detail({ item, lang, t, close }) {
             <ul className="features">{info.features.map(f => <li key={f}>{f}</li>)}</ul>
             <h3>{t.sheet_stack}</h3>
             <div className="tags">{item.stack.map(s => <span key={s}>{s}</span>)}</div>
-            <div className="dialog-links">
+            <div className="dialog-links hero-actions">
               {item.links.filter(l => l.href).map(l => (
-                <a key={l.href} className="button primary" href={l.href} {...external}>
-                  {lang === 'ru' ? (item.id === 'music-tg' ? 'Открыть плеер' : 'Открыть в Telegram') : l.label} <Arrow />
+                <a key={l.href} className={`button ${l.secondary ? 'ghost' : 'primary'}`} href={l.href} {...(l.internal ? {} : external)}>
+                  {lang === 'ru' ? (l.labelRu || 'Открыть в Telegram') : l.label} <Arrow />
                 </a>
               ))}
             </div>

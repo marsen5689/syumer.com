@@ -1,0 +1,104 @@
+/* Styles that only the Sticker Owner Bot page uses. Tokens and base come from styles.css. */
+
+/* Hero */
+.sticker-hero { min-height: 0; gap: 40px; }
+.sticker-hero h1 { font-size: clamp(44px, 6.4vw, 84px); line-height: 1; letter-spacing: -.05em; margin: 0 0 18px; }
+.logo { width: 84px; height: 84px; border-radius: 26px; overflow: hidden; background: #1d8cff; flex-shrink: 0; box-shadow: var(--shadow-ctl); }
+.logo img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.18); }
+.tagline { font-size: clamp(22px, 2.6vw, 30px); font-weight: 650; letter-spacing: -.03em; line-height: 1.2; margin-bottom: 14px; color: var(--blue); }
+.demo-card { padding: 8px; display: flex; }
+.demo-card .demo { flex: 1; }
+
+/* Features */
+.feature-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.feature-card { padding: 26px; display: flex; flex-direction: column; gap: 10px; transition: transform .3s var(--ease); }
+.feature-card:hover { transform: translateY(-4px); }
+.feat-icon { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 19px; margin-bottom: 8px; background: linear-gradient(160deg, color-mix(in srgb, var(--c) 82%, #fff), var(--c)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 10px 18px -8px var(--c); }
+.feature-card h3 { font-size: 18px; font-weight: 650; letter-spacing: -.02em; line-height: 1.25; }
+.feature-card p { color: var(--muted); font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
+
+/* Section cards */
+.how-card, .commands-card, .price-card, .watch-card, .api-card, .docs-card, .stack-line { padding: 32px; }
+.how-card h2, .commands-card h2, .stack-line h2 { font-size: 26px; font-weight: 700; letter-spacing: -.035em; line-height: 1.15; margin-bottom: 22px; }
+.steps { display: grid; gap: 14px; counter-reset: s; }
+.steps li { display: flex; gap: 16px; align-items: flex-start; }
+.step-num { width: 30px; height: 30px; border-radius: 50%; background: var(--blue-soft); color: var(--blue-ink); display: grid; place-items: center; font-size: 14px; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+.steps p { font-size: 16px; line-height: 1.5; }
+.note { margin-top: 24px; padding: 16px 18px; border-radius: 18px; background: var(--soft); font-size: 14px; color: var(--muted); line-height: 1.5; }
+.commands { margin: 0; display: grid; gap: 4px; }
+.commands > div { padding: 12px 0; border-top: 1px solid var(--line); display: grid; gap: 4px; }
+.commands > div:first-child { border-top: 0; padding-top: 0; }
+.commands dd { margin: 0; color: var(--muted); font-size: 14px; }
+code { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: .92em; }
+.commands code { background: var(--soft); padding: 3px 9px; border-radius: 8px; font-size: 13px; overflow-wrap: anywhere; }
+
+/* Pricing */
+.price-card { background: var(--blue); color: #fff; border-color: transparent; display: flex; flex-direction: column; gap: 12px; position: relative; }
+.price-card::after { content: ''; position: absolute; right: -60px; bottom: -80px; width: 240px; height: 240px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .28), transparent 70%); pointer-events: none; }
+.price-big { display: inline-flex; align-items: center; gap: .06em; font-size: clamp(56px, 7vw, 84px); font-weight: 700; letter-spacing: -.05em; line-height: 1; }
+.price-star { display: inline-block; width: 1.05em; height: 1.05em; flex-shrink: 0; }
+.star-lottie { width: 100%; height: 100%; }
+.price-star-fallback { display: grid; place-items: center; height: 100%; }
+.price-card h3 { font-size: 22px; font-weight: 650; letter-spacing: -.02em; }
+.price-card p { color: rgba(255, 255, 255, .88); font-size: 15px; line-height: 1.55; }
+.price-card .price-extra { font-size: 14px; color: rgba(255, 255, 255, .78); }
+.watch-card h3 { font-size: 22px; font-weight: 650; letter-spacing: -.02em; margin-bottom: 8px; }
+.watch-card > p { color: var(--muted); font-size: 15px; margin-bottom: 20px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th { text-align: left; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 0 12px 10px 0; }
+td { padding: 14px 12px 14px 0; border-top: 1px solid var(--line); vertical-align: top; }
+td b { font-size: 18px; letter-spacing: -.02em; }
+
+/* API */
+.api-intro { color: var(--muted); font-size: 15px; line-height: 1.55; margin-bottom: 20px; }
+.code-block { background: #121115; color: #f4f4f6; border-radius: 20px; overflow: hidden; margin-bottom: 24px; border: 1px solid #26252c; }
+.code-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px 10px 18px; font-size: 12px; color: #9b9aa6; border-bottom: 1px solid #26252c; }
+.code-head button { padding: 5px 12px; border-radius: 999px; background: rgba(255, 255, 255, .1); color: #f4f4f6; font-size: 12px; font-weight: 600; }
+.code-head button:hover { background: rgba(255, 255, 255, .18); }
+.code-block pre { margin: 0; padding: 18px; overflow-x: auto; font-size: 13.5px; line-height: 1.6; }
+.api-table td:first-child { width: 1%; white-space: nowrap; }
+.api-table code { font-size: 13px; overflow-wrap: anywhere; }
+.method { display: inline-block; padding: 3px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; letter-spacing: .04em; background: var(--blue-soft); color: var(--blue-ink); }
+.method.post { background: color-mix(in srgb, var(--green) 18%, transparent); color: #15803d; }
+:root[data-theme='dark'] .method.post { color: #5ee08a; }
+.docs-card { display: flex; flex-direction: column; }
+.docs-card > .eyebrow { margin-bottom: 8px; }
+.docs-card > a:not(.button) { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.docs-card b { font-size: 17px; font-weight: 600; }
+.docs-card a div span { display: block; font-size: 13px; color: var(--muted); }
+.docs-card > p { color: var(--muted); font-size: 14px; line-height: 1.55; margin-top: 14px; }
+.docs-card > .button { margin-top: 22px; align-self: flex-start; }
+.docs-card > a:not(.button):hover .round-arrow { background: var(--ink); color: var(--card); transform: rotate(45deg); }
+
+/* Under the hood */
+.stack-line { display: grid; gap: 4px; }
+.stack-line h2 { margin-bottom: 14px; }
+.stack-line > p { color: var(--muted); font-size: 14px; margin-top: 16px; max-width: 640px; }
+
+/* FAQ */
+.faq { padding: 10px 32px; }
+.faq details { border-top: 1px solid var(--line); }
+.faq details:first-child { border-top: 0; }
+.faq summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 0; font-size: 18px; font-weight: 600; letter-spacing: -.02em; cursor: pointer; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 8px; }
+.faq-mark { width: 28px; height: 28px; border-radius: 50%; background: var(--soft); display: grid; place-items: center; flex-shrink: 0; transition: transform .3s var(--ease), background .2s, color .2s; }
+.faq details[open] .faq-mark { transform: rotate(90deg); background: var(--blue); color: #fff; }
+.faq details > p { color: var(--muted); font-size: 16px; line-height: 1.6; padding: 0 44px 22px 0; }
+
+@media (max-width: 960px) {
+  .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .how-card, .commands-card, .price-card, .watch-card, .api-card, .docs-card { grid-column: span 12; }
+  .demo-card { grid-column: span 12; }
+}
+@media (max-width: 640px) {
+  .feature-grid { grid-template-columns: 1fr; gap: 12px; }
+  .feature-card { padding: 22px; }
+  .how-card, .commands-card, .price-card, .watch-card, .api-card, .docs-card, .stack-line { padding: 26px; }
+  .logo { width: 68px; height: 68px; border-radius: 21px; }
+  .faq { padding: 6px 22px; }
+  .faq summary { font-size: 16px; }
+  .faq details > p { padding-right: 0; font-size: 15px; }
+  .sticker-hero .pill { font-size: 12px; padding: 7px 11px; }
+}

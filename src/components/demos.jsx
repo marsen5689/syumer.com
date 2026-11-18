@@ -1,5 +1,10 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { stickerBot } from '../data/stickerBot'
+import { external } from '../lib/external'
 import { Checklist, PauseIcon, PlayIcon, SkipIcon, Toggle } from './ui'
+
+// Loaded lazily so the Lottie runtime stays out of the main bundle.
+const LottiePlayer = lazy(() => import('../LottiePlayer'))
 
 /* Alert Mod — a deleted message surfaces as a notification when the switch is on. */
 export function AlertDemo({ ru }) {
@@ -114,6 +119,66 @@ export function MusicDemo({ ru }) {
       </div>
     </div>
   )
+}
+
+/* Sticker Owner Bot — the user's sticker (right, as the sender) and the bot's real reply (left), rebuilt as HTML. */
+export function StickerDemo({ ru, compact }) {
+  const t = stickerBot[ru ? 'ru' : 'en'].demo
+  const ex = stickerBot.example
+  const [expanded, setExpanded] = useState(false)
+  const packs = expanded ? ex.packs : ex.packs.slice(0, 2)
+  const toggleList = () => setExpanded(e => !e)
+
+  return (
+    <div className={`demo demo-sticker${compact ? ' compact' : ''}`}>
+      <div className="duck-row" aria-hidden="true">
+        <div className="duck">
+          <Suspense fallback={<span className="duck-fallback">🦆</span>}>
+            <LottiePlayer src={ex.lottie} className="duck-lottie" />
+          </Suspense>
+        </div>
+      </div>
+      <div className="msg-wrap">
+        <img className="msg-avatar" src={stickerBot.icon} alt="" />
+        <div className="msg-col">
+          <div className="msg">
+            <div>🖼 <a className="msg-link" href={ex.pack.href} {...external}>{ex.pack.title}</a></div>
+            <div>{t.type} <code>{ex.pack.items}</code></div>
+            <div>{t.short} <code>{ex.pack.short}</code></div>
+            <div>📦 {t.created}</div>
+            <div className="msg-owner">
+              <div>
+                👤 {t.owner}{' '}
+                <span className="verified" aria-hidden="true"><Suspense fallback={null}><LottiePlayer src={ex.verified} className="verified-lottie" /></Suspense></span>{' '}
+                {ex.owner.name} (<span className="msg-link">@{ex.owner.username}</span> | id <code>{ex.owner.id}</code>)
+              </div>
+              <div>📅 {t.age}</div>
+            </div>
+            <blockquote className="msg-quote">
+              <div><b>📦 {t.known}</b> ({ex.total})</div>
+              <ol>
+                {packs.map(([slug, name]) => <li key={slug}><a className="msg-link good" href={`https://t.me/addstickers/${slug}`} {...external}>{name}</a></li>)}
+              </ol>
+              {expanded && <div>{t.more.replace('{n}', ex.moreCount)}<a className="msg-link" href={ex.moreHref} {...external}>{t.moreLink}</a>)</div>}
+              <button type="button" className={`quote-toggle${expanded ? ' open' : ''}`} onClick={toggleList} aria-expanded={expanded} aria-label={expanded ? t.collapse : t.expand}>⌄</button>
+            </blockquote>
+            <div className="msg-foot">{t.uploaded}</div>
+          </div>
+          {!compact && (
+            <div className="kbd-row">
+              <a className="kbd" href={ex.pack.href} {...external}>{t.open} 📦</a>
+              <button type="button" className="kbd" aria-pressed={expanded} onClick={toggleList}>{t.find} 🔎</button>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/* The home-page tile: same demo, trimmed so it is no taller than its neighbours. */
+export function StickerCompact({ ru }) {
+  return <StickerDemo ru={ru} compact />
 }
 
 /* AI Posts — pipeline steps light up in sequence (CSS-only, respects reduced motion). */
