@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { seo, profile, projects, emojiSets, concepts, pathMilestones, techStack, translations } from './data/siteContent'
 import { external } from './lib/external'
 import usePrefs from './lib/usePrefs'
-import { Arrow, CheckIcon, Checklist, Keycaps, Segmented } from './components/ui'
+import { Arrow, CheckIcon, Checklist, Segmented } from './components/ui'
 import { AiDemo, AlertDemo, MusicDemo, PravkaDemo, SlovuDemo, StickerCompact } from './components/demos'
 import Detail from './components/Detail'
 import './styles.css'
@@ -27,12 +27,6 @@ const projectLayout = {
   'music-tg': 's4 dark',
   'ai-posts': 's4',
 }
-
-const keys = [
-  ['Q', '{ }'], ['W', '</>'], ['E', 'AI'], ['R', '↵'], ['T', '⌥'],
-  ['A', 'Py'], ['S', '⌘'], ['D', '@'], ['F', '✦'], ['G', '⚡'],
-  ['Z', '#'], ['X', '→'], ['C', '≡'], ['V', '▶'], ['B', '◐'],
-]
 
 const categories = [
   { id: 'bots', ru: 'Боты', en: 'Bots', href: '#projects', items: ['alert-mod', 'sticker-owner', 'slovu-bot', 'pravka-robot'] },
@@ -162,7 +156,6 @@ export default function App() {
           </article>
 
           <div className="hero-side">
-            <article className="card keys-card"><Keycaps keys={keys} /></article>
             <article className="card panel-card" ref={panelRef}>
               <Segmented label={ru ? 'Что я делаю' : 'What I build'} value={cat} onChange={setCat} options={categories.map(c => ({ id: c.id, label: c[lang] }))} />
               <div className="panel-body">

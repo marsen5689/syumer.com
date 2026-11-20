@@ -16,7 +16,6 @@
   --blue-ink: #2563eb;
   --blue-soft: #e6efff;
   --green: #22c55e;
-  --orange: #ff6a2b;
   --violet: #7c5cff;
   --shadow: 0 1px 1px rgba(20, 20, 40, .04), 0 10px 30px -14px rgba(20, 20, 40, .16);
   --shadow-ctl: 0 1px 1px rgba(20, 20, 40, .05), 0 6px 16px -8px rgba(20, 20, 40, .2);
@@ -161,16 +160,8 @@ h1 span { color: var(--blue); }
 .hero-description { color: var(--muted); max-width: 420px; font-size: 17px; line-height: 1.6; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 
-.hero-side { grid-column: span 6; display: grid; grid-template-rows: auto 1fr; gap: 16px; min-width: 0; }
-.keys-card { background: var(--orange); border-color: transparent; height: 190px; padding: 22px 0 0 22px; }
-.keycaps { display: grid; grid-template-columns: repeat(5, 74px); gap: 12px; width: max-content; }
-.key { position: relative; width: 74px; height: 74px; border-radius: 17px; background: #fff; color: #1c1c1e; display: grid; place-items: center; box-shadow: 0 3px 0 rgba(0, 0, 0, .16), 0 10px 18px -6px rgba(0, 0, 0, .3); transition: transform .12s, box-shadow .12s; }
-.key small { position: absolute; top: 7px; left: 10px; font-size: 10px; color: #8a8a90; }
-.key span { font-size: 24px; font-weight: 600; }
-.key:hover { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, .16), 0 5px 10px -6px rgba(0, 0, 0, .3); }
-.key:nth-child(3) { animation: press 3.2s infinite; }
-.key:nth-child(7) { animation: press 3.2s 1.4s infinite; }
-@keyframes press { 0%, 86%, 100% { transform: none; } 90% { transform: translateY(3px); box-shadow: 0 0 0 rgba(0, 0, 0, .16), 0 3px 6px -4px rgba(0, 0, 0, .3); } }
+.hero-side { grid-column: span 6; display: flex; flex-direction: column; min-width: 0; }
+.hero-side > .card { flex: 1; }
 
 .panel-card { padding: 22px; background-color: var(--soft); background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 22px 22px; display: flex; flex-direction: column; gap: 18px; }
 .panel-body { display: grid; grid-template-columns: 1.1fr 1fr; gap: 14px; flex: 1; }
@@ -395,9 +386,6 @@ button.kbd[aria-pressed='true'] { box-shadow: var(--shadow-ctl), inset 0 0 0 2px
   .section-heading h2 { font-size: 24px; }
   .hero-card { padding: 26px; gap: 36px; }
   .avatar { width: 68px; height: 68px; border-radius: 21px; }
-  .keys-card { height: 150px; padding: 16px 0 0 16px; }
-  .keycaps { grid-template-columns: repeat(5, 62px); gap: 10px; }
-  .key { width: 62px; height: 62px; border-radius: 15px; }
   .panel-card { padding: 16px; }
   .panel-body { grid-template-columns: 1fr; }
   .segmented button { padding: 9px 14px; font-size: 15px; }

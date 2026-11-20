@@ -44,20 +44,6 @@ export function Checklist({ items, checked, onToggle }) {
   )
 }
 
-/** Decorative cropped keycaps. */
-export function Keycaps({ keys }) {
-  return (
-    <div className="keycaps" aria-hidden="true">
-      {keys.map(([corner, glyph]) => (
-        <div className="key" key={corner}>
-          <small>{corner}</small>
-          <span>{glyph}</span>
-        </div>
-      ))}
-    </div>
-  )
-}
-
 export const PlayIcon = () => (
   <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.2-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5z" fill="currentColor" /></svg>
 )
