@@ -12,17 +12,24 @@ const OUTLINE = 0.024
 const GREY = '#c4c4cb'
 const LAMPS = ['clock', 'emoji', 'music']
 
-// Intro, in seconds: a wireframe spins in, selection boxes "paint" each part, then the pole steps aside.
-const SPIN = 1.9
-const REVEAL = { face: [1.35, 0.55], light: [1.65, 0.5], socials: [1.85, 0.5], work: [2.15, 0.45], pole: [2.35, 0.55] }
-const MOVE = 3.0
-const MOVE_TIME = 1.15
+// Intro, in seconds. A blueprint turns to face us while three cursors drag selection boxes over it;
+// whatever is inside a box is finished. The rest snaps in, then the pole spins aside for the text.
+const TURN = 3.1
+const BOXES = {
+  light: { at: 1.1, time: 0.95, from: [1.05, 0.62], to: [1.02, 0.9] },
+  face: { at: 1.6, time: 0.7, from: [0.72, -0.08], to: [0.9, 0.26] },
+  socials: { at: 2.0, time: 0.65, from: [-0.06, 0.3], to: [0.06, 0.92] },
+}
+const SNAP = { work: 2.85, pole: 3.0, light: 3.0, face: 3.0, socials: 3.0 }
+const SNAP_TIME = 0.32
+const MOVE = 3.75
+const MOVE_TIME = 1.05
 
 /**
  * The 3D signpost. It renders into `holder` and reports, on every frame, where each sign
  * sits on screen, so ordinary HTML buttons and popovers can be laid on top of it.
  */
-export function createSignpost({ holder, texts, intro, reduced, onFrame, onPhase }) {
+export function createSignpost({ holder, texts, intro, reduced, onFrame, onPhase, paper }) {
   const renderer = makeRenderer(holder)
   const scene = new THREE.Scene()
   const camera = new THREE.PerspectiveCamera(FOV, 1, 10, 70)
@@ -33,14 +40,15 @@ export function createSignpost({ holder, texts, intro, reduced, onFrame, onPhase
 
   /* ── Parts ── */
   const parts = {}
-  for (const key of ['pole', 'face', 'light', 'socials', 'work']) parts[key] = { uniforms: partUniforms(), meshes: [], wires: [] }
+  const paperColor = new THREE.Color(paper || '#ffffff')
+  for (const key of ['pole', 'face', 'light', 'socials', 'work']) parts[key] = { uniforms: partUniforms(paperColor), meshes: [], wires: [] }
 
-  function add(key, parent, geometry, options, { wire = true, wireGeometry, bounds = true } = {}) {
-    const mesh = new THREE.Mesh(geometry, material(parts[key].uniforms, options))
+  function add(key, parent, geometry, options, { wire = true, wireGeometry, bounds = true, ghost = 1 } = {}) {
+    const mesh = new THREE.Mesh(geometry, material(parts[key].uniforms, { ghost: wire && intro ? ghost : 0, ...options }))
     parent.add(mesh)
     if (bounds) parts[key].meshes.push(mesh)
     if (wire && intro) {
-      const lines = new THREE.LineSegments(new THREE.EdgesGeometry(wireGeometry || geometry, 18), material(parts[key].uniforms, { color: '#58c4ef', wire: true }))
+      const lines = new THREE.LineSegments(new THREE.EdgesGeometry(wireGeometry || geometry, 18), material(parts[key].uniforms, { color: ghost > 1 ? '#35b2ea' : '#7fd0f0', wire: true }))
       mesh.add(lines)
       parts[key].wires.push(lines)
     }
@@ -65,16 +73,16 @@ export function createSignpost({ holder, texts, intro, reduced, onFrame, onPhase
     return depth + 0.035 + 0.008
   }
 
-  function print(key, parent, geometry, canvas, z = 0, options = {}) {
+  function print(key, parent, geometry, canvas, z = 0, options = {}, blueprint = { wire: false }) {
     const map = canvasTexture(canvas)
-    const mesh = add(key, parent, geometry, { map, ...options }, { wire: false, bounds: false })
+    const mesh = add(key, parent, geometry, { map, ...options }, { ...blueprint, bounds: false })
     mesh.position.z = z
     return map
   }
 
   function pipe(key, parent, path, radius, { color = '#ffffff', segments = 60 } = {}) {
     outline(key, parent, new THREE.TubeGeometry(path, segments, radius + OUTLINE, 14))
-    return add(key, parent, new THREE.TubeGeometry(path, segments, radius, 14), { color, shade: 0.12 }, { wireGeometry: new THREE.TubeGeometry(path, segments, radius, 5) })
+    return add(key, parent, new THREE.TubeGeometry(path, segments, radius, 14), { color, shade: 0.12 }, { ghost: 2, wireGeometry: new THREE.TubeGeometry(path, segments, radius, 5) })
   }
 
   /* Pole */
@@ -200,7 +208,7 @@ export function createSignpost({ holder, texts, intro, reduced, onFrame, onPhase
     const n = node(front, -0.02, y, lightZ)
     const dome = new THREE.SphereGeometry(0.68, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2).scale(1, 1, 0.5)
     const canvas = makeCanvas(340, 340)
-    const map = print('light', n, planarUV(dome), canvas, 0)
+    const map = print('light', n, planarUV(dome), canvas, 0, {}, { wireGeometry: new THREE.SphereGeometry(0.68, 12, 5, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2).scale(1, 1, 0.5) })
     const ring = new THREE.Shape()
     const [a, b] = [0.28, 3.95]
     ring.absarc(0, 0, 0.78, a, b, false)
@@ -236,12 +244,14 @@ export function createSignpost({ holder, texts, intro, reduced, onFrame, onPhase
   }
 
   /* ── Layout ── */
+  let targets = null // screen boxes of the intro, see aim()
   let W = 1
   let H = 1
   const stage = { from: [0, 0], to: [0, 0], scale: 1 }
   function resize() {
     W = holder.clientWidth || 1
     H = holder.clientHeight || 1
+    targets = null
     renderer.setSize(W, H)
     camera.aspect = W / H
     const split = W > 860
@@ -298,6 +308,58 @@ export function createSignpost({ holder, texts, intro, reduced, onFrame, onPhase
   let raf = 0
   const setPhase = next => { if (phase !== next) { phase = next; onPhase?.(next) } }
 
+  /** Where the boxes end up: measured in the pose the blueprint turns into. */
+  function aim() {
+    const { x, y, z } = root.rotation
+    const zoom = camera.zoom
+    root.rotation.set(-0.22, 0, 0)
+    camera.zoom = stage.scale
+    camera.setViewOffset(W, H, W / 2 - stage.from[0], H / 2 - stage.from[1], W, H)
+    scene.updateMatrixWorld(true)
+    targets = {}
+    for (const key of Object.keys(BOXES)) {
+      const r = project(local[key])
+      targets[key] = { x: r.x - 14, y: r.y - 14, w: r.w + 28, h: r.h + 28 }
+    }
+    root.rotation.set(x, y, z)
+    camera.zoom = zoom
+    camera.updateProjectionMatrix()
+    scene.updateMatrixWorld(true)
+  }
+
+  function blueprintFrame(t, out) {
+    if (!targets) aim()
+    const dpr = renderer.getPixelRatio()
+    for (const [key, { uniforms, wires }] of Object.entries(parts)) {
+      const solid = clamp01((t - SNAP[key]) / SNAP_TIME)
+      const drawing = solid < 1
+      uniforms.uMode.value = drawing ? 1 : 0
+      uniforms.uSolid.value = solid
+      uniforms.uDraw.value = clamp01(t / 0.45)
+      for (const wire of wires) wire.visible = drawing
+      const plan = BOXES[key]
+      if (!plan) continue
+      const p = easeInOut(clamp01((t - plan.at) / plan.time))
+      const goal = targets[key]
+      const box = { x: goal.x, y: goal.y, w: goal.w * p, h: goal.h * p }
+      uniforms.uRect.value.set(box.x * dpr, (H - box.y - box.h) * dpr, (box.x + box.w) * dpr, (H - box.y) * dpr)
+
+      // The cursor flies in, drags the corner, and leaves.
+      const arrive = easeOut(clamp01((t - plan.at + 1) / 0.85))
+      const leave = clamp01((t - plan.at - plan.time - 0.12) / 0.7)
+      const end = [goal.x + goal.w, goal.y + goal.h]
+      const tip = leave > 0
+        ? [0, 1].map(i => end[i] + ([W, H][i] * plan.to[i] - end[i]) * easeInOut(leave))
+        : [0, 1].map(i => [W, H][i] * plan.from[i] * (1 - arrive) + [box.x + box.w, box.y + box.h][i] * arrive)
+      out[key] = {
+        ...box,
+        show: p > 0 && t < SNAP.pole + 0.3,
+        alpha: 1 - clamp01((t - SNAP.pole) / 0.25),
+        cursor: { x: tip[0], y: tip[1], cross: arrive > 0.985 && leave === 0, scale: 1 + (1 - arrive) * 1.1, alpha: clamp01((t - plan.at + 1) / 0.2) * (1 - clamp01((leave - 0.45) / 0.5)) },
+      }
+    }
+  }
+
   function frame(now) {
     raf = requestAnimationFrame(frame)
     if (!start) { start = now; previous = now }
@@ -308,12 +370,14 @@ export function createSignpost({ holder, texts, intro, reduced, onFrame, onPhase
     /* Intro */
     let spin = 0
     let move = 1
+    let approach = 1
     const boxes = {}
     if (intro && t < MOVE + MOVE_TIME) {
-      const s = easeOut(clamp01(t / SPIN))
+      const turn = clamp01(t / TURN)
       move = easeInOut(clamp01((t - MOVE) / MOVE_TIME))
-      spin = (1 - s) * -4.4 + move * Math.PI * 2
-      setPhase(t < MOVE ? 'build' : 'reveal')
+      spin = (1 - turn) ** 1.75 * -3.5 + move * Math.PI * 2
+      approach = 0.8 + 0.2 * easeInOut(clamp01(t / (TURN + 0.2)))
+      setPhase(t < MOVE + 0.22 ? 'build' : 'reveal')
     } else {
       setPhase('done')
       if (!intro && !reduced) spin = (1 - easeOut(clamp01(t / 1.1))) * -1.5
@@ -330,7 +394,7 @@ export function createSignpost({ holder, texts, intro, reduced, onFrame, onPhase
       ink.bag = 1 + easeInOut(p) * 3.6
       tilt.zoom = 1.035 + p * 0.09
     }
-    camera.zoom = stage.scale * tilt.zoom
+    camera.zoom = stage.scale * tilt.zoom * approach
     const cx = stage.from[0] + (stage.to[0] - stage.from[0]) * move
     camera.setViewOffset(W, H, W / 2 - cx, H / 2 - stage.to[1], W, H)
 
@@ -345,6 +409,7 @@ export function createSignpost({ holder, texts, intro, reduced, onFrame, onPhase
     arrow.rotation.z = springs.socials[0] * 0.25
     face.rotation.z = springs.face[0]
     work.rotation.z = springs.work[0]
+    if (intro) work.scale.setScalar(1 + Math.sin(clamp01((t - SNAP.work) / 0.4) * Math.PI) * 0.05)
     light.rotation.y = springs.light[0]
     for (const [key, part] of Object.entries(parts)) {
       part.uniforms.uGray.value = damp(part.uniforms.uGray.value, active && active !== key ? 1 : 0, 9, dt)
@@ -364,22 +429,7 @@ export function createSignpost({ holder, texts, intro, reduced, onFrame, onPhase
     look.x = damp(look.x, gaze(rects.face, 0), 8, dt)
     look.y = damp(look.y, gaze(rects.face, 1), 8, dt)
 
-    if (intro) {
-      const dpr = renderer.getPixelRatio()
-      for (const [key, part] of Object.entries(parts)) {
-        const [at, time] = REVEAL[key]
-        const p = clamp01((t - at) / time)
-        const painting = p < 1
-        part.uniforms.uMode.value = painting ? 1 : 0
-        const full = key === 'pole' ? { x: -5, y: -5, w: W + 10, h: H + 10 } : project(local[key])
-        const e = easeInOut(p)
-        const box = { x: full.x - 10, y: full.y - 10, w: (full.w + 20) * e, h: (full.h + 20) * e }
-        if (painting) part.uniforms.uRect.value.set(box.x * dpr, (H - box.y - box.h) * dpr, (box.x + box.w) * dpr, (H - box.y) * dpr)
-        else for (const wire of part.wires) wire.visible = false
-        for (const wire of part.wires) wire.material.uniforms.uAlpha.value = clamp01(t / 0.4) * 0.85
-        if (key !== 'pole' && p > 0 && t < MOVE) boxes[key] = box
-      }
-    }
+    if (intro) blueprintFrame(t, boxes)
 
     repaint(t)
     renderer.render(scene, camera)
@@ -395,12 +445,19 @@ export function createSignpost({ holder, texts, intro, reduced, onFrame, onPhase
     return Math.max(-1, Math.min(1, d / 260))
   }
 
+  // Compile shaders and upload textures up front, so the first visible frame doesn't stutter.
   let dead = false
-  document.fonts.load(`600 64px ${FONT}`, 'Ая').catch(() => {}).then(() => {
-    if (!dead) raf = requestAnimationFrame(frame)
+  const ready = document.fonts.load(`600 64px ${FONT}`, 'Ая').catch(() => {}).then(() => {
+    if (dead) return
+    repaint(0)
+    scene.updateMatrixWorld(true)
+    renderer.render(scene, camera)
+    renderer.clear()
   })
 
   return {
+    ready,
+    play() { if (!dead && !raf) raf = requestAnimationFrame(frame) },
     hover(id) {
       if (id && id !== hovered && !reduced) {
         const key = groupOf(id)

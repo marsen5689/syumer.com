@@ -15,6 +15,17 @@
     <meta name="robots" content="noindex" />
     <meta name="color-scheme" content="light dark" />
 
+    <!-- Paint the right background before the CSS arrives, so the intro never starts with a flash. -->
+    <style>
+      html { background: #fdfdfd; color-scheme: light; }
+      html[data-theme='dark'] { background: #101012; color-scheme: dark; }
+    </style>
+    <script>
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem('marsen_theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      } catch { /* Optional storage. */ }
+    </script>
+
     <!-- Open Graph -->
     <meta property="og:type" content="profile" />
     <meta property="og:site_name" content="syumer.com" />

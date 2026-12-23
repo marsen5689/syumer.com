@@ -18,17 +18,19 @@ const vertexShader = /* glsl */ `
 const fragmentShader = /* glsl */ `
   uniform vec3 uColor;
   uniform sampler2D uMap;
-  uniform float uHasMap, uShade, uWire, uAlpha;
-  uniform float uGray, uMode;
+  uniform float uHasMap, uShade, uWire, uAlpha, uGhost;
+  uniform float uGray, uMode, uSolid, uDraw;
+  uniform vec3 uPaper;
   uniform vec4 uRect;
   varying vec2 vUv;
   varying vec3 vNormal;
   void main() {
-    // Intro: inside the selection box the part is solid, outside it is still a wireframe.
-    if (uMode > 0.5) {
-      bool inside = all(greaterThan(gl_FragCoord.xy, uRect.xy)) && all(lessThan(gl_FragCoord.xy, uRect.zw));
-      if (inside == (uWire > 0.5)) discard;
-    } else if (uWire > 0.5) discard;
+    // Intro: inside the selection box a part is finished; outside it is a blueprint, i.e. lines over
+    // paper-coloured bodies that hide whatever is behind them. uSolid then fades in the rest.
+    bool inside = all(greaterThan(gl_FragCoord.xy, uRect.xy)) && all(lessThan(gl_FragCoord.xy, uRect.zw));
+    bool blueprint = uMode > 0.5 && !inside;
+    if (uWire > 0.5 && !blueprint) discard;
+    if (uWire < 0.5 && blueprint && uGhost < 0.5 && uSolid < 0.01) discard;
 
     vec4 c = uHasMap > 0.5 ? texture2D(uMap, vUv) : vec4(uColor, 1.0);
     if (c.a < 0.01) discard;
@@ -37,20 +39,26 @@ const fragmentShader = /* glsl */ `
     c.rgb *= 1.0 - uShade * (1.0 - smoothstep(0.12, 0.4, light));
     float g = mix(0.56, 1.0, dot(c.rgb, vec3(0.3, 0.59, 0.11)));
     c.rgb = mix(c.rgb, vec3(g, g, g * 1.006), uGray);
-    c.a *= uAlpha;
+    if (blueprint && uWire < 0.5) c.rgb = mix(uGhost > 1.5 ? mix(uPaper, vec3(0.35, 0.77, 0.94), 0.38 * uDraw) : uPaper, c.rgb, uSolid);
+    c.a *= uWire > 0.5 ? uDraw * (1.0 - uSolid) : uAlpha;
     gl_FragColor = vec4(c.rgb * c.a, c.a);
   }
 `
 
 /** Uniforms shared by every material of one part, so the whole part greys out or reveals at once. */
-export const partUniforms = () => ({ uGray: { value: 0 }, uMode: { value: 0 }, uRect: { value: new THREE.Vector4() } })
+export const partUniforms = (paper = new THREE.Color('#ffffff')) => ({
+  uGray: { value: 0 }, uMode: { value: 0 }, uSolid: { value: 0 }, uDraw: { value: 0 }, uRect: { value: new THREE.Vector4() }, uPaper: { value: paper },
+})
 
-export function material(part, { color = '#ffffff', map = null, shade = 0, side = THREE.FrontSide, wire = false, transparent = false } = {}) {
+export function material(part, { color = '#ffffff', map = null, shade = 0, side = THREE.FrontSide, wire = false, ghost = 0, transparent = false } = {}) {
   return new THREE.ShaderMaterial({
     vertexShader,
     fragmentShader,
     side,
     transparent: transparent || wire,
+    polygonOffset: ghost > 0, // keeps blueprint lines in front of the surface they sit on
+    polygonOffsetFactor: 1,
+    polygonOffsetUnits: 2,
     premultipliedAlpha: true,
     uniforms: {
       ...part,
@@ -60,6 +68,7 @@ export function material(part, { color = '#ffffff', map = null, shade = 0, side 
       uShade: { value: shade },
       uWire: { value: wire ? 1 : 0 },
       uAlpha: { value: 1 },
+      uGhost: { value: ghost },
     },
   })
 }

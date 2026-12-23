@@ -1,15 +1,23 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import { profile, projects, translations } from '../data/siteContent'
 import { external } from '../lib/external'
 import { BotIcon, CodeIcon, GitHubIcon, MailIcon, MotionIcon, PenIcon, ReplayIcon, TelegramIcon, ThemeIcon } from '../components/icons'
 import Loader from './Loader'
 import { Bubble, ClockPopover, EmojiPopover, MusicPopover, PathPopover, SocialsPopover } from './Popovers'
 
-const SEEN = 'marsen_intro'
-const seen = () => { try { return Boolean(sessionStorage.getItem(SEEN)) } catch { return false } }
+// The intro plays on every page load, but not when coming back from the projects view.
+let introPending = location.hash !== '#projects'
+
+// Loading man, then the scene: how long he walks, and how long he takes to shrink away.
+const WALK = 1050
+const SHRINK = 600
+const wait = ms => new Promise(r => setTimeout(r, Math.max(0, ms)))
 
 // Where each popover prefers to sit relative to its sign.
 const sides = { socials: 'bottom', clock: 'top', emoji: 'left', music: 'left', face: 'left' }
+
+// Each cursor points the way it flies in.
+const BOX_CURSORS = { light: '0deg', face: '8deg', socials: '72deg' }
 
 const link = id => projects.find(p => p.id === id).links[0].href
 
@@ -53,7 +61,7 @@ export default function Home({ lang, setLang, theme, setTheme, reduced, onWork }
   const ru = lang === 'ru'
   const c = copy[lang]
   const t = translations[lang]
-  const [run, setRun] = useState(() => ({ n: 0, intro: !reduced && !seen() }))
+  const [run, setRun] = useState(() => ({ n: 0, intro: !reduced && introPending }))
   const [phase, setPhase] = useState('load')
   const [flat, setFlat] = useState(false) // no WebGL: signs become plain buttons
   const [open, setOpen] = useState(null)
@@ -61,7 +69,7 @@ export default function Home({ lang, setLang, theme, setTheme, reduced, onWork }
   const stage = useRef(null)
   const engine = useRef(null)
   const hot = useRef({})
-  const boxes = useRef({})
+  const marks = useRef({ light: {}, face: {}, socials: {} })
   const bubble = useRef(null)
   const openId = useRef(null)
   const closing = useRef(0)
@@ -86,25 +94,37 @@ export default function Home({ lang, setLang, theme, setTheme, reduced, onWork }
         const el = hot.current[id]
         if (el) el.style.cssText = `width:${r.w}px;height:${r.h}px;transform:translate(${r.x}px,${r.y}px)`
       }
-      for (const [id, el] of Object.entries(boxes.current)) {
+      for (const [id, { box, cursor }] of Object.entries(marks.current)) {
         const b = reveal[id]
-        if (!el) continue
-        el.hidden = !b
-        if (b) {
-          el.style.cssText = `width:${b.w}px;height:${b.h}px;transform:translate(${b.x}px,${b.y}px)`
-          el.firstChild.textContent = `${Math.round(b.w)} × ${Math.round(b.h)}`
-        }
+        if (!box || !cursor) continue
+        box.style.cssText = b?.show ? `opacity:${b.alpha};width:${b.w}px;height:${b.h}px;transform:translate(${b.x}px,${b.y}px)` : 'display:none'
+        cursor.style.cssText = b && b.cursor.alpha > 0 ? `opacity:${b.cursor.alpha};transform:translate(${b.cursor.x}px,${b.cursor.y}px) scale(${b.cursor.scale})` : 'display:none'
+        if (!b) continue
+        cursor.classList.toggle('cross', b.cursor.cross)
+        box.firstChild.textContent = `${Math.round(b.w)} × ${Math.round(b.h)}`
       }
       if (bubble.current && openId.current && rects[openId.current]) place(bubble.current, rects[openId.current], sides[openId.current], stage.current)
     }
 
     import('../scene/signpost').then(async ({ createSignpost }) => {
-      // Let the walker take a few steps even when everything is cached.
-      if (run.intro) await new Promise(r => setTimeout(r, Math.max(0, 800 - (performance.now() - started))))
       if (dead) return
-      engine.current = createSignpost({ holder: holder.current, texts: signs.current, intro: run.intro, reduced, onFrame, onPhase: setPhase })
-      engine.current.hover(openId.current)
-      try { sessionStorage.setItem(SEEN, '1') } catch { /* Optional storage. */ }
+      const scene = createSignpost({
+        holder: holder.current, texts: signs.current, intro: run.intro, reduced, onFrame, onPhase: setPhase,
+        paper: getComputedStyle(document.body).backgroundColor,
+      })
+      engine.current = scene
+      scene.hover(openId.current)
+      await scene.ready
+      if (run.intro) {
+        // Building the scene freezes the page for a moment; let him walk a little after that too.
+        await wait(Math.max(WALK - (performance.now() - started), 700))
+        if (dead) return
+        setPhase('shrink')
+        await wait(SHRINK)
+      }
+      if (dead) return
+      introPending = false
+      scene.play()
     }).catch(error => {
       console.warn('WebGL is unavailable, showing plain buttons.', error)
       if (!dead) { setFlat(true); setPhase('done') }
@@ -235,11 +255,18 @@ export default function Home({ lang, setLang, theme, setTheme, reduced, onWork }
 
         {run.intro && phase !== 'done' && (
           <div className="figma" aria-hidden="true">
-            {['face', 'light', 'socials', 'work'].map(id => <div key={id} className="sel-box" hidden ref={el => { boxes.current[id] = el }}><span /><i /><i /><i /><i /></div>)}
-            {phase === 'build' && [0, 1, 2].map(i => <svg key={i} className="ghost" style={{ '--i': i }} viewBox="0 0 16 16" width="16" height="16"><path d="M1.5 1.5 14 6.3 8.3 8.3 6.3 14Z" fill="#ff1fb4" /></svg>)}
+            {Object.keys(BOX_CURSORS).map(id => (
+              <Fragment key={id}>
+                <div className="sel-box" style={{ display: 'none' }} ref={el => { marks.current[id].box = el }}><span /><i /><i /><i /><i /></div>
+                <div className="ghost" style={{ display: 'none' }} ref={el => { marks.current[id].cursor = el }}>
+                  <svg viewBox="0 0 22 22" width="22" height="22" style={{ rotate: BOX_CURSORS[id] }}><path d="M1 1.5 21 8.2 11.8 11.8 8.2 21Z" fill="#ff12b8" /></svg>
+                  <svg viewBox="0 0 11 11" width="11" height="11"><path d="M5.5 0v11M0 5.500h11" stroke="#d056b4" strokeWidth="1.2" /></svg>
+                </div>
+              </Fragment>
+            ))}
           </div>
         )}
-        {run.intro && <Loader key={run.n} gone={phase !== 'load'} />}
+        {run.intro && <Loader key={run.n} phase={phase} />}
       </div>
     </main>
   )
