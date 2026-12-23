@@ -10,6 +10,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(import.meta.dirname, 'index.html'),
+        lalala: resolve(import.meta.dirname, 'lalala/index.html'),
         stickerOwnerBot: resolve(import.meta.dirname, 'sticker-owner-bot/index.html'),
       },
     },
